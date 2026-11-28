@@ -63,7 +63,7 @@ class BioMessBleProtocolContractTest {
     @Test
     fun advertisedNameAndPrefixesMatchFirmwareHandoff() {
         assertEquals("BioMess", BioMessBleManager.ADVERTISED_DEVICE_NAME)
-        assertEquals(listOf("BIOMESS"), BioMessBleManager.ACCEPTED_DEVICE_NAME_PREFIXES)
+        assertEquals(listOf("BIOMESS", "MESSI"), BioMessBleManager.ACCEPTED_DEVICE_NAME_PREFIXES)
         assertEquals(BioMessBleUuids.CONTROL_SERVICE, BioMessBleManager.ADVERTISED_SERVICE_UUID)
     }
 }

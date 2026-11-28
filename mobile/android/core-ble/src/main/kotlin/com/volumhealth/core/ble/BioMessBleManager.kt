@@ -67,7 +67,7 @@ class BioMessBleManager(
         private const val BYTES_PER_MEASUREMENT_POINT = 12  // sizeof(BioimpedanceMeasurement) = 3 floats × 4 bytes
         const val MAX_SWEEP_FREQUENCY_HZ = 198_000f
         const val ADVERTISED_DEVICE_NAME = "BioMess"
-        val ACCEPTED_DEVICE_NAME_PREFIXES = listOf("BIOMESS")
+        val ACCEPTED_DEVICE_NAME_PREFIXES = listOf("BIOMESS", "MESSI")
         val ADVERTISED_SERVICE_UUID: UUID = BioMessBleUuids.CONTROL_SERVICE
     }
 
