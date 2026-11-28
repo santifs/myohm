@@ -129,11 +129,7 @@
 "The measurement failed: %@" = "La medida ha fallado: %@";
 "Measurement not found" = "Medida no encontrada";
 "No data in this measurement" = "Esta medida no tiene datos";
-"Resistance" = "Resistencia";
-"Reactance" = "Reactancia";
-"Magnitude" = "Módulo";
 "Compared with %@, same muscle, side and band." = "Comparado con el %@, mismo músculo, lado y banda.";
-"Phase" = "Fase";
 "Touch the chart to read any frequency" = "Toca la gráfica para leer cualquier frecuencia";
 "Show previous measurement" = "Mostrar la medida anterior";
 "Cole model" = "Modelo de Cole";

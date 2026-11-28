@@ -224,7 +224,7 @@ fun NyquistChart(
             label(measurer, MyohmFormat.number(t, 0), x, plotBottom + 9.dp.toPx(), center = true)
         }
         label(measurer, "R (Ω)", (leftPad + w) / 2, h - 7.dp.toPx(), center = true)
-        label(measurer, "Xc (Ω)", 0f, topPad - 8.dp.toPx())
+        label(measurer, "−X (Ω)", 0f, topPad - 8.dp.toPx())
         previous.forEach { drawCircle(MyohmColor.accentSoft, 2.5.dp.toPx(), Offset(px(it.resistance, w), py(it.reactance, h))) }
         points.forEach { drawCircle(MyohmColor.brand, 3.dp.toPx(), Offset(px(it.resistance, w), py(it.reactance, h))) }
         selected?.let {

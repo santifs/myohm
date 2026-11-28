@@ -129,11 +129,7 @@
 "The measurement failed: %@" = "The measurement failed: %@";
 "Measurement not found" = "Measurement not found";
 "No data in this measurement" = "No data in this measurement";
-"Resistance" = "Resistance";
-"Reactance" = "Reactance";
-"Magnitude" = "Magnitude";
 "Compared with %@, same muscle, side and band." = "Compared with %@, same muscle, side and band.";
-"Phase" = "Phase";
 "Touch the chart to read any frequency" = "Touch the chart to read any frequency";
 "Show previous measurement" = "Show previous measurement";
 "Cole model" = "Cole model";
