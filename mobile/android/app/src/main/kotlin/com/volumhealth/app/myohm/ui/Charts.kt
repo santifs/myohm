@@ -74,7 +74,7 @@ private fun DrawScope.label(m: TextMeasurer, text: String, x: Float, y: Float, a
     drawText(layout, topLeft = Offset(x + dx, y - layout.size.height / 2f))
 }
 
-/** Phase or modulus against frequency on a log axis, with optional previous series and selection. */
+/** Phase or magnitude against frequency on a log axis, with optional previous series and selection. */
 @Composable
 fun SpectrumChart(
     points: List<SweepPoint>,

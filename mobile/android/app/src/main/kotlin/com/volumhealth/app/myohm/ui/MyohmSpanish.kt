@@ -147,7 +147,7 @@ object MyohmSpanish {
         "Measurements you take will appear here." to "Las medidas que hagas aparecerán aquí.",
         "Measuring" to "Midiendo",
         "Missing data" to "Faltan datos",
-        "Modulus" to "Módulo",
+        "Magnitude" to "Módulo",
         "Muscles" to "Músculos",
         "Muscles measured" to "Músculos medidos",
         "Myohm connected" to "Myohm conectado",

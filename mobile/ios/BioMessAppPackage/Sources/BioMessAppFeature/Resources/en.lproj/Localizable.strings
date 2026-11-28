@@ -131,7 +131,7 @@
 "No data in this measurement" = "No data in this measurement";
 "Resistance" = "Resistance";
 "Reactance" = "Reactance";
-"Modulus" = "Modulus";
+"Magnitude" = "Magnitude";
 "Compared with %@, same muscle, side and band." = "Compared with %@, same muscle, side and band.";
 "Phase" = "Phase";
 "Touch the chart to read any frequency" = "Touch the chart to read any frequency";
