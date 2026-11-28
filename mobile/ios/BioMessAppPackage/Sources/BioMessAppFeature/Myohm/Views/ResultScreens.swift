@@ -57,7 +57,7 @@ private func resultHeader(_ measurement: Measurement, close: @escaping @MainActo
 
 // MARK: - Local result
 
-enum SpectrumChartKind: Hashable { case phase, modulus, nyquist }
+enum SpectrumChartKind: Hashable { case phase, magnitude, nyquist }
 
 struct LocalResultView: View {
     let measurement: Measurement
@@ -115,9 +115,9 @@ struct LocalResultView: View {
                 }
             }
             HStack(spacing: 16) {
-                stat(L("Resistance"), MyohmFormat.ohms(ref.resistance))
-                stat(L("Reactance"), MyohmFormat.ohms(ref.reactance))
-                stat(L("Modulus"), MyohmFormat.ohms(ref.magnitude))
+                stat("R", MyohmFormat.ohms(ref.resistance))
+                stat("Xc", MyohmFormat.ohms(ref.reactance))
+                stat("|Z|", MyohmFormat.ohms(ref.magnitude))
             }
             if let prev = previous {
                 Text(L("Compared with \(prev.measuredAt.formatted(date: .abbreviated, time: .omitted)), same muscle, side and band."))
@@ -141,7 +141,7 @@ struct LocalResultView: View {
         let selected = selectedFrequency.flatMap { sweep.interpolated(at: $0) }
         let prevPoints = compare ? (previousSweep?.points ?? []) : []
         return VStack(alignment: .leading, spacing: 12) {
-            PillSegmented(options: [(SpectrumChartKind.phase, L("Phase")), (.modulus, L("Modulus")), (.nyquist, "Nyquist")], selection: $chart)
+            PillSegmented(options: [(SpectrumChartKind.phase, "−φ (°)"), (.magnitude, "|Z| (Ω)"), (.nyquist, "Nyquist")], selection: $chart)
 
             HStack(alignment: .firstTextBaseline) {
                 if let selected {
@@ -157,7 +157,7 @@ struct LocalResultView: View {
 
             Group {
                 switch chart {
-                case .phase, .modulus:
+                case .phase, .magnitude:
                     spectrumChart(sweep.points, prevPoints, selected: selected)
                 case .nyquist:
                     nyquistChart(sweep.points, prevPoints, selected: selected)
@@ -180,9 +180,9 @@ struct LocalResultView: View {
 
     private func readout(_ p: SweepPoint) -> String {
         switch chart {
-        case .phase: return MyohmFormat.degrees(p.phaseAngle)
-        case .modulus: return MyohmFormat.ohms(p.magnitude)
-        case .nyquist: return "R " + MyohmFormat.ohms(p.resistance) + " · Xc " + MyohmFormat.ohms(p.reactance)
+        case .phase: return "−φ " + MyohmFormat.degrees(p.phaseAngle)
+        case .magnitude: return "|Z| " + MyohmFormat.ohms(p.magnitude)
+        case .nyquist: return "R " + MyohmFormat.ohms(p.resistance) + " · −X " + MyohmFormat.ohms(p.reactance)
         }
     }
 
@@ -244,7 +244,7 @@ struct LocalResultView: View {
             }
         }
         .chartXAxisLabel("R (Ω)")
-        .chartYAxisLabel("Xc (Ω)")
+        .chartYAxisLabel("−X (Ω)")
         .chartXScale(domain: .automatic(includesZero: false))
         .chartYScale(domain: .automatic(includesZero: true))
         .chartGesture { proxy in
@@ -341,9 +341,9 @@ struct HeroBackground: View {
 
 enum CSVExport {
     static func file(for measurement: Measurement, sweep: SweepAnalysis) -> URL {
-        var lines = ["frequency_hz,modulus_ohm,phase_deg,resistance_ohm,reactance_ohm"]
+        var lines = ["frequency_hz,magnitude_ohm,phase_deg,resistance_ohm,reactance_ohm"]
         for p in sweep.points {
-            lines.append(String(format: "%.1f,%.4f,%.4f,%.4f,%.4f", p.frequencyHz, p.magnitude, -p.phaseAngle, p.resistance, p.reactance))
+            lines.append(String(format: "%.1f,%.4f,%.4f,%.4f,%.4f", p.frequencyHz, p.magnitude, -p.phaseAngle, p.resistance, -p.reactance))
         }
         let stamp = measurement.measuredAt.formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false)).replacingOccurrences(of: ":", with: "")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("myohm-\(measurement.muscleGroup)-\(stamp).csv")

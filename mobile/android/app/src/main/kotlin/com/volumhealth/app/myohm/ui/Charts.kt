@@ -74,7 +74,7 @@ private fun DrawScope.label(m: TextMeasurer, text: String, x: Float, y: Float, a
     drawText(layout, topLeft = Offset(x + dx, y - layout.size.height / 2f))
 }
 
-/** Phase or modulus against frequency on a log axis, with optional previous series and selection. */
+/** Phase or magnitude against frequency on a log axis, with optional previous series and selection. */
 @Composable
 fun SpectrumChart(
     points: List<SweepPoint>,
@@ -224,7 +224,7 @@ fun NyquistChart(
             label(measurer, MyohmFormat.number(t, 0), x, plotBottom + 9.dp.toPx(), center = true)
         }
         label(measurer, "R (Ω)", (leftPad + w) / 2, h - 7.dp.toPx(), center = true)
-        label(measurer, "Xc (Ω)", 0f, topPad - 8.dp.toPx())
+        label(measurer, "−X (Ω)", 0f, topPad - 8.dp.toPx())
         previous.forEach { drawCircle(MyohmColor.accentSoft, 2.5.dp.toPx(), Offset(px(it.resistance, w), py(it.reactance, h))) }
         points.forEach { drawCircle(MyohmColor.brand, 3.dp.toPx(), Offset(px(it.resistance, w), py(it.reactance, h))) }
         selected?.let {

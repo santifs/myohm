@@ -149,7 +149,7 @@ struct ReviewTourHost: View {
             Step(name: "measuring", tall: false, view: nav(AnyView(MyohmMeasuringView(kind: .muscle(.quadriceps, .right, band: 100), person: ana, autoStart: false) { _ in }))),
             Step(name: "local-phase", tall: true, view: nav(AnyView(LocalResultView(measurement: quad, person: ana, path: $path)))),
             Step(name: "local-selected", tall: false, view: nav(AnyView(LocalResultView(measurement: quad, person: ana, path: $path, chart: .phase, selectedFrequency: 50_000)))),
-            Step(name: "local-modulus", tall: false, view: nav(AnyView(LocalResultView(measurement: quad, person: ana, path: $path, chart: .modulus)))),
+            Step(name: "local-magnitude", tall: false, view: nav(AnyView(LocalResultView(measurement: quad, person: ana, path: $path, chart: .magnitude)))),
             Step(name: "local-nyquist", tall: false, view: nav(AnyView(LocalResultView(measurement: quad, person: ana, path: $path, chart: .nyquist, selectedFrequency: 50_000)))),
             Step(name: "body-fat", tall: true, view: nav(AnyView(BodyResultView(measurement: body, person: ana, path: $path)))),
             Step(name: "body-water", tall: true, view: nav(AnyView(BodyResultView(measurement: body, person: ana, path: $path, tab: 1)))),

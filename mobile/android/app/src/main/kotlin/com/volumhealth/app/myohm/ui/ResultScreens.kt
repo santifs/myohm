@@ -144,7 +144,7 @@ private val onDark = Color.White
 
 // MARK: - Local result
 
-private enum class SpectrumKind { PHASE, MODULUS, NYQUIST }
+private enum class SpectrumKind { PHASE, MAGNITUDE, NYQUIST }
 
 @Composable
 private fun LocalResultScreen(
@@ -188,9 +188,9 @@ private fun LocalResultScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                HeroStat(L("Resistance"), MyohmFormat.ohms(ref.resistance))
-                HeroStat(L("Reactance"), MyohmFormat.ohms(ref.reactance))
-                HeroStat(L("Modulus"), MyohmFormat.ohms(ref.magnitude))
+                HeroStat("R", MyohmFormat.ohms(ref.resistance))
+                HeroStat("Xc", MyohmFormat.ohms(ref.reactance))
+                HeroStat("|Z|", MyohmFormat.ohms(ref.magnitude))
             }
             previous?.let {
                 Text(L("Compared with %s, same muscle, side and band.", MyohmDates.medium(it.measuredAt)), style = TextStyle(fontSize = 12.sp, color = onDark.copy(alpha = 0.75f)))
@@ -201,16 +201,16 @@ private fun LocalResultScreen(
         val selected = selectedFrequency?.let { sweep.interpolated(it) }
         val prevPoints = if (compare) previousSweep?.points.orEmpty() else emptyList()
         CardColumn {
-            PillSegmented(listOf(SpectrumKind.PHASE to L("Phase"), SpectrumKind.MODULUS to L("Modulus"), SpectrumKind.NYQUIST to "Nyquist"), chart) { chart = it }
+            PillSegmented(listOf(SpectrumKind.PHASE to "−φ (°)", SpectrumKind.MAGNITUDE to "|Z| (Ω)", SpectrumKind.NYQUIST to "Nyquist"), chart) { chart = it }
             Row(Modifier.fillMaxWidth().height(22.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (selected != null) {
                     Text(MyohmFormat.frequency(selected.frequencyHz), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MyohmColor.muted))
                     Spacer(Modifier.weight(1f))
                     Text(
                         when (chart) {
-                            SpectrumKind.PHASE -> MyohmFormat.degrees(selected.phaseAngle)
-                            SpectrumKind.MODULUS -> MyohmFormat.ohms(selected.magnitude)
-                            SpectrumKind.NYQUIST -> "R " + MyohmFormat.ohms(selected.resistance) + " · Xc " + MyohmFormat.ohms(selected.reactance)
+                            SpectrumKind.PHASE -> "−φ " + MyohmFormat.degrees(selected.phaseAngle)
+                            SpectrumKind.MAGNITUDE -> "|Z| " + MyohmFormat.ohms(selected.magnitude)
+                            SpectrumKind.NYQUIST -> "R " + MyohmFormat.ohms(selected.resistance) + " · −X " + MyohmFormat.ohms(selected.reactance)
                         },
                         style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MyohmColor.ink)
                     )
@@ -220,7 +220,7 @@ private fun LocalResultScreen(
             }
             val chartModifier = Modifier.fillMaxWidth().height(220.dp)
             when (chart) {
-                SpectrumKind.PHASE, SpectrumKind.MODULUS -> SpectrumChart(
+                SpectrumKind.PHASE, SpectrumKind.MAGNITUDE -> SpectrumChart(
                     sweep.points, prevPoints, chart == SpectrumKind.PHASE, selected, { selectedFrequency = it }, chartModifier
                 )
                 SpectrumKind.NYQUIST -> NyquistChart(sweep.points, prevPoints, selected, { selectedFrequency = it }, chartModifier)
@@ -307,9 +307,9 @@ fun ContactWarning() {
 
 object CsvExport {
     fun share(context: Context, record: MyohmRecord, sweep: SweepAnalysis) {
-        val lines = mutableListOf("frequency_hz,modulus_ohm,phase_deg,resistance_ohm,reactance_ohm")
+        val lines = mutableListOf("frequency_hz,magnitude_ohm,phase_deg,resistance_ohm,reactance_ohm")
         sweep.points.forEach { p ->
-            lines += String.format(java.util.Locale.US, "%.1f,%.4f,%.4f,%.4f,%.4f", p.frequencyHz, p.magnitude, -p.phaseAngle, p.resistance, p.reactance)
+            lines += String.format(java.util.Locale.US, "%.1f,%.4f,%.4f,%.4f,%.4f", p.frequencyHz, p.magnitude, -p.phaseAngle, p.resistance, -p.reactance)
         }
         val stamp = record.measuredAt.toString().substringBefore('.').replace(":", "")
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
