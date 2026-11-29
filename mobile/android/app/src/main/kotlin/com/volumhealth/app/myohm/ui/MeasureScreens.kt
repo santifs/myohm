@@ -75,6 +75,7 @@ import com.volumhealth.app.myohm.domain.LimbSide
 import com.volumhealth.app.myohm.domain.MeasurementKind
 import com.volumhealth.app.myohm.domain.MyohmMuscle
 import com.volumhealth.app.myohm.domain.SweepPoint
+import com.volumhealth.app.myohm.domain.SweepSettings
 import com.volumhealth.core.ble.ConnectionState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -422,7 +423,9 @@ fun MeasuringScreen(vm: MyohmViewModel, kind: MeasurementKind, onCancel: () -> U
     val state by vm.connectionState.collectAsState()
     val deviceReady by vm.isDeviceReady.collectAsState()
     val progress by vm.liveProgress.collectAsState()
-    val livePoints by vm.livePoints.collectAsState()
+    val liveSweeps by vm.liveSweeps.collectAsState()
+    val confirmedRepetitions by vm.liveSweepRepetitions.collectAsState()
+    val sweepSettings by vm.sweepSettings.collectAsState()
     val scope = rememberCoroutineScope()
     var job by remember { mutableStateOf<Job?>(null) }
     var errorText by remember { mutableStateOf<String?>(null) }
@@ -455,9 +458,11 @@ fun MeasuringScreen(vm: MyohmViewModel, kind: MeasurementKind, onCancel: () -> U
     }
     val measuring = state is ConnectionState.Measuring
     val shownProgress = if (started) progress else 0.0
+    val totalSweeps = if (confirmedRepetitions > 0) confirmedRepetitions else sweepSettings.repetitions
+    val currentSweep = liveSweeps.size.coerceIn(1, totalSweeps)
     val status = when {
         errorText != null -> L("Stopped")
-        measuring -> if (progress > 0) L("Sweep 4–198 kHz") else L("Starting the sweep…")
+        measuring -> if (progress > 0) L("Sweep %s of %s", currentSweep.toString(), totalSweeps.toString()) else L("Starting the sweep…")
         started && progress >= 1.0 -> L("Saving…")
         ready -> L("Preparing…")
         else -> L("Not connected")
@@ -482,26 +487,13 @@ fun MeasuringScreen(vm: MyohmViewModel, kind: MeasurementKind, onCancel: () -> U
 
         Spacer(Modifier.weight(1f))
 
-        ProgressRing(shownProgress, waiting, status, Modifier.size(220.dp))
+        ProgressRing(shownProgress, waiting, status, Modifier.size(160.dp))
 
-        Column(Modifier.myohmCard(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(L("Phase angle · live"), style = MyohmText.micro)
-            if (livePoints.isEmpty() || !started) {
-                Box(Modifier.fillMaxWidth().heightIn(min = 140.dp), contentAlignment = Alignment.Center) {
-                    Text(L("The curve will appear as frequencies arrive."), style = MyohmText.caption, textAlign = TextAlign.Center)
-                }
-            } else {
-                SpectrumChart(
-                    points = livePoints.map { SweepPoint(it.frequency.toDouble(), it.magnitude.toDouble(), abs(it.phase.toDouble())) },
-                    previous = emptyList(),
-                    phase = true,
-                    selected = null,
-                    onSelect = null,
-                    modifier = Modifier.fillMaxWidth().height(140.dp),
-                    fill = false
-                )
-            }
-        }
+        LiveBodeCard(
+            sweeps = if (started) liveSweeps.map { sweep -> sweep.map { SweepPoint(it.frequency.toDouble(), it.magnitude.toDouble(), abs(it.phase.toDouble())) } } else emptyList(),
+            settings = sweepSettings,
+            totalSweeps = totalSweeps
+        )
 
         when {
             errorText != null -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -515,6 +507,38 @@ fun MeasuringScreen(vm: MyohmViewModel, kind: MeasurementKind, onCancel: () -> U
             else -> Text(L("Stay still and relaxed until it finishes."), style = MyohmText.body.copy(color = MyohmColor.muted), textAlign = TextAlign.Center)
         }
         Spacer(Modifier.weight(1f))
+    }
+}
+
+/** Bode diagram of the sweep in progress: the current sweep in full colour, earlier ones faint. */
+@Composable
+private fun LiveBodeCard(sweeps: List<List<SweepPoint>>, settings: SweepSettings, totalSweeps: Int) {
+    val domain = frequencyDomain(listOf(settings.startHz, settings.stopHz))
+    val current = sweeps.lastOrNull().orEmpty()
+    val earlier = sweeps.dropLast(1)
+    Column(Modifier.myohmCard(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(L("Bode · live"), style = MyohmText.micro)
+        Text(
+            L("%s–%s · %s points per sweep", MyohmFormat.frequency(settings.startHz), MyohmFormat.frequency(settings.stopHz), settings.points.toString()),
+            style = MyohmText.caption
+        )
+        if (current.isEmpty()) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 232.dp), contentAlignment = Alignment.Center) {
+                Text(L("The curve will appear as frequencies arrive."), style = MyohmText.caption, textAlign = TextAlign.Center)
+            }
+        } else {
+            Text("|Z| (Ω)", style = MyohmText.caption.copy(fontWeight = FontWeight.SemiBold))
+            SpectrumChart(current, emptyList(), phase = false, selected = null, onSelect = null,
+                modifier = Modifier.fillMaxWidth().height(100.dp), fill = false, others = earlier, domain = domain)
+            Text("−φ (°)", style = MyohmText.caption.copy(fontWeight = FontWeight.SemiBold))
+            SpectrumChart(current, emptyList(), phase = true, selected = null, onSelect = null,
+                modifier = Modifier.fillMaxWidth().height(100.dp), fill = false, others = earlier, domain = domain)
+        }
+        Text(
+            if (totalSweeps > 1) L("The median of the %s sweeps at each frequency will be kept.", totalSweeps.toString())
+            else L("A single sweep: no median."),
+            style = MyohmText.caption
+        )
     }
 }
 

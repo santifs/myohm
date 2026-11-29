@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.volumhealth.app.myohm.domain.MeasurementKind
+import com.volumhealth.app.myohm.domain.SweepSettings
 import com.volumhealth.core.ble.BioMessBleManager
 import com.volumhealth.core.model.Athlete
 import com.volumhealth.core.model.ImpedanceData
@@ -47,7 +48,17 @@ class MyohmViewModel @Inject constructor(
     val battery = ble.currentBatteryLevel
     val isDeviceReady = ble.isDeviceReady
     val liveProgress = ble.liveSweepProgress
-    val livePoints = ble.liveSweepPoints
+    val liveSweeps = ble.liveSweeps
+    val liveSweepRepetitions = ble.liveSweepRepetitions
+
+    private val _sweepSettings = MutableStateFlow(SweepSettings.load(prefs))
+    val sweepSettings: StateFlow<SweepSettings> = _sweepSettings.asStateFlow()
+
+    fun updateSweepSettings(settings: SweepSettings) {
+        if (!settings.isValid) return
+        _sweepSettings.value = settings
+        settings.save(prefs)
+    }
     val discoveredDevices = ble.discoveredDevices
 
     init {
@@ -83,11 +94,12 @@ class MyohmViewModel @Inject constructor(
     }
 
     suspend fun measure(kind: MeasurementKind, personId: String?): String {
+        val sweep = _sweepSettings.value
         val data: ImpedanceData = ble.performMeasurement(
-            numPoints = SWEEP_POINTS,
-            startFreq = SWEEP_START_HZ,
-            stopFreq = SWEEP_STOP_HZ,
-            repetitions = SWEEP_REPETITIONS
+            numPoints = sweep.points,
+            startFreq = sweep.startHz.toFloat(),
+            stopFreq = sweep.stopHz.toFloat(),
+            repetitions = sweep.repetitions
         )
         return repository.saveMeasurement(kind, personId, data)
     }
@@ -109,9 +121,5 @@ class MyohmViewModel @Inject constructor(
     companion object {
         private const val KEY_PERSON = "personID"
         private const val KEY_ONBOARDED = "onboarded"
-        const val SWEEP_POINTS = 48
-        const val SWEEP_START_HZ = 4_000f
-        const val SWEEP_STOP_HZ = 198_000f
-        const val SWEEP_REPETITIONS = 3
     }
 }

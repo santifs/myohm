@@ -112,7 +112,6 @@
 "Right foot" = "Pie derecho";
 "Right hand and foot seen from above: current electrodes on the back of the hand and the base of the toes; sensing electrodes on the wrist and the ankle." = "Mano y pie derechos vistos desde arriba: electrodos de corriente en el dorso de la mano y en la base de los dedos; electrodos de medida en la muñeca y el tobillo.";
 "Measuring" = "Midiendo";
-"Phase angle · live" = "Ángulo de fase · en directo";
 "The curve will appear as frequencies arrive." = "La curva aparecerá a medida que lleguen las frecuencias.";
 "Try again" = "Reintentar";
 "Waiting for the device…" = "Esperando al dispositivo…";
@@ -121,7 +120,6 @@
 "%@ %@ · band %@ mm" = "%@ %@ · banda %@ mm";
 "Whole body · right side" = "Cuerpo completo · lado derecho";
 "Stopped" = "Detenida";
-"Sweep 4–198 kHz" = "Barrido 4–198 kHz";
 "Starting the sweep…" = "Iniciando el barrido…";
 "Saving…" = "Guardando…";
 "Preparing…" = "Preparando…";
@@ -275,3 +273,24 @@
 "Fat = 0.753 · %@" = "Grasa = 0,753 · %@";
 "Tissue hydrations from 104 healthy adults with isotope dilution and DXA. The sweep stops at 198 kHz, so R∞ is extrapolated. Typical error not yet verified by Myohm." = "Hidrataciones de tejido obtenidas en 104 adultos sanos con dilución isotópica y DXA. El barrido llega a 198 kHz, así que R∞ se extrapola. Error típico aún no verificado por Myohm.";
 "Whole spectrum, to compare" = "Espectro completo, para comparar";
+
+/* Sweep settings and live Bode */
+"Sweep %@ of %@" = "Barrido %@ de %@";
+"Bode · live" = "Bode · en directo";
+"%@–%@ · %@ points per sweep" = "%@–%@ · %@ puntos por barrido";
+"The median of the %@ sweeps at each frequency will be kept." = "Se guardará la mediana de los %@ barridos en cada frecuencia.";
+"A single sweep: no median." = "Un solo barrido: no se calcula mediana.";
+"Advanced · sweep" = "Avanzado · barrido";
+"Used for every measurement with a person. Changing it makes new measurements harder to compare with earlier ones." = "Se usa en todas las medidas con persona. Si lo cambias, las medidas nuevas serán menos comparables con las anteriores.";
+"Start frequency" = "Frecuencia inicial";
+"Stop frequency" = "Frecuencia final";
+"Points per sweep" = "Puntos por barrido";
+"Sweeps" = "Barridos";
+"The median of the %@ sweeps at each frequency is kept." = "Se guarda la mediana de los %@ barridos en cada frecuencia.";
+"Each frequency is measured once per sweep; with several sweeps the median is kept." = "Cada frecuencia se mide una vez por barrido; con varios barridos se guarda la mediana.";
+"Restore defaults" = "Restaurar";
+"Points per sweep: between 2 and 100." = "Puntos por barrido: entre 2 y 100.";
+"Sweeps: between 1 and 10." = "Barridos: entre 1 y 10.";
+"Start frequency: between 1 and 50 kHz." = "Frecuencia inicial: entre 1 y 50 kHz.";
+"Stop frequency: between 50 and 198 kHz." = "Frecuencia final: entre 50 y 198 kHz.";
+"The start frequency must be lower than the stop frequency." = "La frecuencia inicial debe ser menor que la final.";

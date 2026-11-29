@@ -246,6 +246,10 @@ fun SettingsScreen(vm: MyohmViewModel, onBack: () -> Unit, onPairing: () -> Unit
             }
         }
 
+        SectionLabel(L("Advanced · sweep"))
+        SweepSettingsCard(vm)
+        Text(L("Used for every measurement with a person. Changing it makes new measurements harder to compare with earlier ones."), style = MyohmText.caption, modifier = Modifier.padding(horizontal = 4.dp))
+
         Column(Modifier.myohmCard(0.dp, RoundedCornerShape(20.dp))) {
             SettingsRow(L("Laboratory mode"), chevron = true, onClick = onLaboratory)
         }
