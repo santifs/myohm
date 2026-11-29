@@ -41,6 +41,10 @@ public final class BioMessBLEManager: NSObject, Sendable {
     public private(set) var liveSweepProgress: Double = 0
     /// Points of the repetition currently being streamed, for live charts.
     public private(set) var liveSweepPoints: [ImpedanceData.MeasurementPoint] = []
+    /// Points received so far split by repetition, in order; the last one may still be arriving.
+    public private(set) var liveSweeps: [[ImpedanceData.MeasurementPoint]] = []
+    /// Repetitions the firmware confirmed for the sweep in progress (0 before it starts).
+    public private(set) var liveSweepRepetitions: Int = 0
 
     // Auto-reconnection properties
     public private(set) var isAutoConnectEnabled: Bool = true
@@ -484,6 +488,8 @@ public final class BioMessBLEManager: NSObject, Sendable {
                     connectionState = .measuring
                     liveSweepProgress = 0
                     liveSweepPoints = []
+                    liveSweeps = []
+                    liveSweepRepetitions = Int(reps)
                     expectedMeasurementPoints = Int(points)
                     expectedRepetitions = Int(reps)
                     expectedStreamingBytes = Int(points) * Int(reps) * bytesPerMeasurementPoint
@@ -1154,15 +1160,22 @@ extension BioMessBLEManager {
         guard completed > 0, expectedMeasurementPoints > 0 else { return }
         // Later repetitions overwrite the same frequency so the curve stays complete while it refreshes.
         var byIndex: [Int: ImpedanceData.MeasurementPoint] = [:]
+        var sweeps: [[ImpedanceData.MeasurementPoint]] = []
         for index in 0..<completed {
             let offset = index * bytesPerMeasurementPoint
-            byIndex[index % expectedMeasurementPoints] = ImpedanceData.MeasurementPoint(
+            let point = ImpedanceData.MeasurementPoint(
                 frequency: Self.float32LE(streamingBuffer, offset),
                 magnitude: Self.float32LE(streamingBuffer, offset + 4),
                 phase: Self.float32LE(streamingBuffer, offset + 8)
             )
+            byIndex[index % expectedMeasurementPoints] = point
+            if index % expectedMeasurementPoints == 0 { sweeps.append([]) }
+            if point.frequency.isFinite && point.magnitude.isFinite && point.phase.isFinite {
+                sweeps[sweeps.count - 1].append(point)
+            }
         }
         liveSweepPoints = byIndex.values.sorted { $0.frequency < $1.frequency }
+        liveSweeps = sweeps.map { $0.sorted { $0.frequency < $1.frequency } }
     }
 
     private func startStreamingTimeout(for duration: Duration) {

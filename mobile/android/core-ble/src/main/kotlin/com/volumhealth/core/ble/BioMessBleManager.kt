@@ -97,6 +97,14 @@ class BioMessBleManager(
     private val _liveSweepPoints = MutableStateFlow<List<MeasurementPoint>>(emptyList())
     val liveSweepPoints: StateFlow<List<MeasurementPoint>> = _liveSweepPoints.asStateFlow()
 
+    /** Points received so far split by repetition, in order; the last one may still be arriving. */
+    private val _liveSweeps = MutableStateFlow<List<List<MeasurementPoint>>>(emptyList())
+    val liveSweeps: StateFlow<List<List<MeasurementPoint>>> = _liveSweeps.asStateFlow()
+
+    /** Repetitions the firmware confirmed for the sweep in progress (0 before it starts). */
+    private val _liveSweepRepetitions = MutableStateFlow(0)
+    val liveSweepRepetitions: StateFlow<Int> = _liveSweepRepetitions.asStateFlow()
+
     @Volatile private var bluetoothGatt: BluetoothGatt? = null
     private val characteristicMap = mutableMapOf<UUID, BluetoothGattCharacteristic>()
 
@@ -520,6 +528,8 @@ class BioMessBleManager(
             measurementContinuation = continuation
             _liveSweepProgress.value = 0.0
             _liveSweepPoints.value = emptyList()
+            _liveSweeps.value = emptyList()
+            _liveSweepRepetitions.value = 0
         }
 
         val setupJob = scope.launch {
@@ -550,6 +560,8 @@ class BioMessBleManager(
                         dataMode = DataMode.Measurement
                         _liveSweepProgress.value = 0.0
                         _liveSweepPoints.value = emptyList()
+                        _liveSweeps.value = emptyList()
+                        _liveSweepRepetitions.value = configuration.repetitions
                         _connectionState.value = ConnectionState.Measuring
                         lastDataReceivedTime = SystemClock.elapsedRealtime()
                         startMeasurementTimeout(continuation)
@@ -977,9 +989,14 @@ class BioMessBleManager(
         if (count == 0 || expectedMeasurementPoints <= 0) return
         val buffer = ByteBuffer.wrap(bytes, 0, count * BYTES_PER_MEASUREMENT_POINT).order(ByteOrder.LITTLE_ENDIAN)
         val byIndex = arrayOfNulls<MeasurementPoint>(expectedMeasurementPoints)
+        val received = ArrayList<MeasurementPoint>(count)
         for (i in 0 until count) {
             val point = MeasurementPoint(frequency = buffer.float, magnitude = buffer.float, phase = buffer.float)
             byIndex[i % expectedMeasurementPoints] = point
+            received += point
+        }
+        _liveSweeps.value = received.chunked(expectedMeasurementPoints).map { sweep ->
+            sweep.filter { it.frequency.isFinite() && it.magnitude.isFinite() && it.phase.isFinite() }.sortedBy { it.frequency }
         }
         _liveSweepPoints.value = byIndex.filterNotNull()
             .filter { it.frequency.isFinite() && it.magnitude.isFinite() && it.phase.isFinite() }

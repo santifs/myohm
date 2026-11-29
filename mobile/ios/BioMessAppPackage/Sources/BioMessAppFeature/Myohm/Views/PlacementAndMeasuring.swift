@@ -180,7 +180,7 @@ struct MyohmMeasuringView: View {
     @State private var errorText: String?
     @State private var started = false
 
-    static let sweep = (points: UInt32(48), start: Float(4_000), stop: Float(198_000), repetitions: UInt8(3))
+    @State private var sweep = SweepSettings.load()
 
     private var ready: Bool { (ble.connectionState == .connected || ble.connectionState == .measuring) && ble.isDeviceReady }
 
@@ -214,31 +214,9 @@ struct MyohmMeasuringView: View {
                     Text(statusText).font(MyohmFont.caption).foregroundStyle(MyohmColor.muted)
                 }
             }
-            .frame(width: 220, height: 220)
+            .frame(width: 160, height: 160)
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text(L("Phase angle · live")).font(MyohmFont.micro).foregroundStyle(MyohmColor.muted)
-                if ble.liveSweepPoints.isEmpty {
-                    Text(L("The curve will appear as frequencies arrive."))
-                        .font(MyohmFont.caption).foregroundStyle(MyohmColor.muted)
-                        .frame(maxWidth: .infinity, minHeight: 140)
-                } else {
-                Chart(ble.liveSweepPoints) { point in
-                    LineMark(x: .value("Hz", Double(point.frequency)), y: .value("°", abs(Double(point.phase))))
-                        .interpolationMethod(.monotone)
-                        .foregroundStyle(MyohmColor.brand)
-                }
-                .chartXScale(domain: 4_000...200_000, type: .log)
-                .chartXAxis {
-                    AxisMarks(values: [5_000, 10_000, 20_000, 50_000, 100_000, 200_000]) { value in
-                        AxisGridLine().foregroundStyle(MyohmColor.hairline)
-                        AxisValueLabel { Text(MyohmFormat.frequency(value.as(Double.self) ?? 0)) }
-                    }
-                }
-                .frame(height: 140)
-                }
-            }
-            .myohmCard()
+            LiveBodeCard(sweeps: started ? ble.liveSweeps : [], settings: sweep, totalSweeps: totalSweeps)
 
             if let errorText {
                 VStack(spacing: 12) {
@@ -276,13 +254,16 @@ struct MyohmMeasuringView: View {
     private var statusText: String {
         if errorText != nil { return L("Stopped") }
         if ble.connectionState == .measuring {
-            return ble.liveSweepProgress > 0 ? L("Sweep 4–198 kHz") : L("Starting the sweep…")
+            return ble.liveSweepProgress > 0 ? L("Sweep \(String(currentSweep)) of \(String(totalSweeps))") : L("Starting the sweep…")
         }
         if started && ble.liveSweepProgress >= 1 { return L("Saving…") }
         return ready ? L("Preparing…") : L("Not connected")
     }
 
     private var waitingForData: Bool { ble.liveSweepProgress == 0 && errorText == nil }
+
+    private var totalSweeps: Int { ble.liveSweepRepetitions > 0 ? ble.liveSweepRepetitions : sweep.repetitions }
+    private var currentSweep: Int { min(max(ble.liveSweeps.count, 1), totalSweeps) }
 
     private func cancel() {
         task?.cancel()
@@ -298,13 +279,15 @@ struct MyohmMeasuringView: View {
         guard ready, force || (autoStart && !started) else { return }
         started = true
         errorText = nil
+        sweep = SweepSettings.load()
+        let config = sweep
         task = Task {
             do {
                 let data = try await ble.performMeasurement(
-                    numPoints: Self.sweep.points,
-                    startFreq: Self.sweep.start,
-                    stopFreq: Self.sweep.stop,
-                    repetitions: Self.sweep.repetitions
+                    numPoints: UInt32(config.points),
+                    startFreq: Float(config.startHz),
+                    stopFreq: Float(config.stopHz),
+                    repetitions: UInt8(config.repetitions)
                 )
                 let id = try save(data)
                 onFinished(id)

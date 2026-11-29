@@ -50,9 +50,14 @@ import kotlin.math.min
 import kotlin.math.pow
 
 private val axisStyle = TextStyle(fontSize = 10.sp, color = MyohmColor.muted)
-private const val F_MIN = 4_000.0
-private const val F_MAX = 200_000.0
-private val F_TICKS = listOf(5_000.0, 10_000.0, 20_000.0, 50_000.0, 100_000.0, 200_000.0)
+private val F_TICKS = listOf(1_000.0, 2_000.0, 5_000.0, 10_000.0, 20_000.0, 50_000.0, 100_000.0, 200_000.0)
+
+/** Log frequency axis covering [lo, hi] with a small margin, defaulting to the standard sweep. */
+fun frequencyDomain(frequencies: List<Double>): ClosedFloatingPointRange<Double> {
+    val lo = frequencies.filter { it > 0 }.minOrNull() ?: 4_000.0
+    val hi = frequencies.maxOrNull() ?: 198_000.0
+    return if (hi > lo) (lo / 1.04)..(hi * 1.04) else (lo / 2)..(lo * 2)
+}
 
 /** About four round tick values covering [lo, hi]. */
 fun niceTicks(lo: Double, hi: Double, count: Int = 4): List<Double> {
@@ -74,7 +79,10 @@ private fun DrawScope.label(m: TextMeasurer, text: String, x: Float, y: Float, a
     drawText(layout, topLeft = Offset(x + dx, y - layout.size.height / 2f))
 }
 
-/** Phase or magnitude against frequency on a log axis, with optional previous series and selection. */
+/**
+ * Phase or magnitude against frequency on a log axis, with optional previous series and selection.
+ * [others] are earlier sweeps of the same measurement, drawn faintly behind [points].
+ */
 @Composable
 fun SpectrumChart(
     points: List<SweepPoint>,
@@ -83,11 +91,16 @@ fun SpectrumChart(
     selected: SweepPoint?,
     onSelect: ((Double) -> Unit)?,
     modifier: Modifier = Modifier,
-    fill: Boolean = true
+    fill: Boolean = true,
+    others: List<List<SweepPoint>> = emptyList(),
+    domain: ClosedFloatingPointRange<Double>? = null
 ) {
     val measurer = rememberTextMeasurer()
     fun value(p: SweepPoint) = if (phase) p.phaseAngle else p.magnitude
-    val all = (points + previous).map(::value)
+    val all = (points + previous + others.flatten()).map(::value)
+    val fDomain = domain ?: frequencyDomain((points + previous).map { it.frequencyHz })
+    val fMin = fDomain.start
+    val fMax = fDomain.endInclusive
     val vMin = all.minOrNull() ?: 0.0
     val vMax = all.maxOrNull() ?: 1.0
     val lo = if (phase) max(0.0, floor(vMin - 1)) else vMin * 0.95
@@ -96,10 +109,10 @@ fun SpectrumChart(
     val leftPad = with(LocalDensity.current) { 34.dp.toPx() }
     val bottomPad = with(LocalDensity.current) { 20.dp.toPx() }
 
-    fun xOf(f: Double, w: Float) = leftPad + ((ln(f) - ln(F_MIN)) / (ln(F_MAX) - ln(F_MIN))).toFloat() * (w - leftPad)
+    fun xOf(f: Double, w: Float) = leftPad + ((ln(f) - ln(fMin)) / (ln(fMax) - ln(fMin))).toFloat() * (w - leftPad)
     fun fOf(x: Float, w: Float): Double {
         val t = ((x - leftPad) / (w - leftPad)).coerceIn(0f, 1f)
-        return kotlin.math.exp(ln(F_MIN) + t * (ln(F_MAX) - ln(F_MIN)))
+        return kotlin.math.exp(ln(fMin) + t * (ln(fMax) - ln(fMin)))
     }
     fun yOf(v: Double, h: Float) = ((1 - (v - lo) / (hi - lo)) * (h - bottomPad)).toFloat()
 
@@ -127,14 +140,15 @@ fun SpectrumChart(
         }
         // Labels that would touch the previous one are skipped (narrow screens); the grid line stays.
         var lastRight = Float.NEGATIVE_INFINITY
-        F_TICKS.forEach { f ->
+        F_TICKS.filter { it in fDomain }.forEach { f ->
             val x = xOf(f, w)
             drawLine(MyohmColor.hairline, Offset(x, 0f), Offset(x, plotBottom), 1.dp.toPx())
             val text = MyohmFormat.frequency(f)
             val width = measurer.measure(text, axisStyle).size.width
-            val left = if (f == 200_000.0) x - width else x - width / 2f
-            if (left >= lastRight + 6.dp.toPx()) {
-                label(measurer, text, x, plotBottom + 10.dp.toPx(), center = f != 200_000.0, alignRight = f == 200_000.0)
+            val atEdge = x + width / 2f > w
+            val left = if (atEdge) x - width else x - width / 2f
+            if (left >= lastRight + 6.dp.toPx() && left >= leftPad - 4.dp.toPx()) {
+                label(measurer, text, x, plotBottom + 10.dp.toPx(), center = !atEdge, alignRight = atEdge)
                 lastRight = left + width
             }
         }
@@ -144,6 +158,9 @@ fun SpectrumChart(
                 val o = Offset(xOf(p.frequencyHz, w), yOf(value(p), h))
                 if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y)
             }
+        }
+        others.filter { it.size > 1 }.forEach { sweep ->
+            drawPath(path(sweep), MyohmColor.brand.copy(alpha = 0.22f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         if (previous.size > 1) {
             drawPath(

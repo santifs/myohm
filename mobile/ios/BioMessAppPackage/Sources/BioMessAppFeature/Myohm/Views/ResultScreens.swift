@@ -189,7 +189,8 @@ struct LocalResultView: View {
     private func yValue(_ p: SweepPoint) -> Double { chart == .phase ? p.phaseAngle : p.magnitude }
 
     private func spectrumChart(_ points: [SweepPoint], _ prev: [SweepPoint], selected: SweepPoint?) -> some View {
-        Chart {
+        let domain = FrequencyAxis.domain((points + prev).map(\.frequencyHz))
+        return Chart {
             ForEach(prev) { p in
                 LineMark(x: .value("Hz", p.frequencyHz), y: .value("v", yValue(p)), series: .value("s", "prev"))
                     .foregroundStyle(MyohmColor.accentSoft)
@@ -211,10 +212,10 @@ struct LocalResultView: View {
                     .foregroundStyle(MyohmColor.brand).symbolSize(90)
             }
         }
-        .chartXScale(domain: 4_000...200_000, type: .log)
+        .chartXScale(domain: domain, type: .log)
         .chartYScale(domain: yMin(points + prev)...yMax(points + prev))
         .chartXAxis {
-            AxisMarks(values: [5_000, 10_000, 20_000, 50_000, 100_000, 200_000]) { value in
+            AxisMarks(values: FrequencyAxis.ticks(in: domain)) { value in
                 AxisGridLine().foregroundStyle(MyohmColor.hairline)
                 AxisValueLabel { Text(MyohmFormat.frequency(value.as(Double.self) ?? 0)) }
             }

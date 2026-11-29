@@ -237,6 +237,7 @@ struct SettingsSheet: View {
                     }
                     Button(L("Forget this device"), role: .destructive) { confirmForget = true }
                 }
+                SweepSettingsSection()
                 Section {
                     NavigationLink(L("Laboratory mode")) {
                         LaboratoryView(selectedTab: .constant(0))

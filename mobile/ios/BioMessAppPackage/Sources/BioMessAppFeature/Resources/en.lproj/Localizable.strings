@@ -112,7 +112,6 @@
 "Right foot" = "Right foot";
 "Right hand and foot seen from above: current electrodes on the back of the hand and the base of the toes; sensing electrodes on the wrist and the ankle." = "Right hand and foot seen from above: current electrodes on the back of the hand and the base of the toes; sensing electrodes on the wrist and the ankle.";
 "Measuring" = "Measuring";
-"Phase angle · live" = "Phase angle · live";
 "The curve will appear as frequencies arrive." = "The curve will appear as frequencies arrive.";
 "Try again" = "Try again";
 "Waiting for the device…" = "Waiting for the device…";
@@ -121,7 +120,6 @@
 "%@ %@ · band %@ mm" = "%@ %@ · band %@ mm";
 "Whole body · right side" = "Whole body · right side";
 "Stopped" = "Stopped";
-"Sweep 4–198 kHz" = "Sweep 4–198 kHz";
 "Starting the sweep…" = "Starting the sweep…";
 "Saving…" = "Saving…";
 "Preparing…" = "Preparing…";
@@ -275,3 +273,24 @@
 "Fat = 0.753 · %@" = "Fat = 0.753 · %@";
 "Tissue hydrations from 104 healthy adults with isotope dilution and DXA. The sweep stops at 198 kHz, so R∞ is extrapolated. Typical error not yet verified by Myohm." = "Tissue hydrations from 104 healthy adults with isotope dilution and DXA. The sweep stops at 198 kHz, so R∞ is extrapolated. Typical error not yet verified by Myohm.";
 "Whole spectrum, to compare" = "Whole spectrum, to compare";
+
+/* Sweep settings and live Bode */
+"Sweep %@ of %@" = "Sweep %@ of %@";
+"Bode · live" = "Bode · live";
+"%@–%@ · %@ points per sweep" = "%@–%@ · %@ points per sweep";
+"The median of the %@ sweeps at each frequency will be kept." = "The median of the %@ sweeps at each frequency will be kept.";
+"A single sweep: no median." = "A single sweep: no median.";
+"Advanced · sweep" = "Advanced · sweep";
+"Used for every measurement with a person. Changing it makes new measurements harder to compare with earlier ones." = "Used for every measurement with a person. Changing it makes new measurements harder to compare with earlier ones.";
+"Start frequency" = "Start frequency";
+"Stop frequency" = "Stop frequency";
+"Points per sweep" = "Points per sweep";
+"Sweeps" = "Sweeps";
+"The median of the %@ sweeps at each frequency is kept." = "The median of the %@ sweeps at each frequency is kept.";
+"Each frequency is measured once per sweep; with several sweeps the median is kept." = "Each frequency is measured once per sweep; with several sweeps the median is kept.";
+"Restore defaults" = "Restore defaults";
+"Points per sweep: between 2 and 100." = "Points per sweep: between 2 and 100.";
+"Sweeps: between 1 and 10." = "Sweeps: between 1 and 10.";
+"Start frequency: between 1 and 50 kHz." = "Start frequency: between 1 and 50 kHz.";
+"Stop frequency: between 50 and 198 kHz." = "Stop frequency: between 50 and 198 kHz.";
+"The start frequency must be lower than the stop frequency." = "The start frequency must be lower than the stop frequency.";
