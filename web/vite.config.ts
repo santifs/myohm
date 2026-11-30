@@ -8,15 +8,15 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       manifest: {
-        name: "BioMess Lab",
-        short_name: "BioMess",
+        name: "Myohm Lab",
+        short_name: "Myohm",
         description: "Laboratorio docente de bioimpedancia",
         lang: "es",
         start_url: "./",
         scope: "./",
         display: "standalone",
-        theme_color: "#008d8d",
-        background_color: "#ffffff",
+        theme_color: "#092568",
+        background_color: "#f4f6fa",
         icons: [
           {
             src: "icon.svg",
