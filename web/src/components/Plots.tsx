@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { MeasurementPoint, MeasurementRun } from "../core";
 const fmt = (n: number) => n >= 1000 ? `${Number((n / 1000).toPrecision(3))}k` : Number(n.toPrecision(3)).toString();
-const colors = ["#008d8d", "#cf6a32"];
+const colors = ["#1B3C94", "#C4580F"];
 const box = { left: 62, right: 414, top: 22, bottom: 220 }, width = box.right - box.left, height = box.bottom - box.top;
 const fractions = [0, .25, .5, .75, 1];
 export function logTicks(min: number, max: number): number[] { const ticks: number[] = []; for (let e = Math.floor(Math.log10(min)); e <= Math.ceil(Math.log10(max)); e += 1) for (const f of [1, 2, 5]) { const v = f * 10 ** e; if (v >= min && v <= max) ticks.push(v); } return ticks; }
@@ -22,7 +22,7 @@ function BodePanel({ series, field, title, unit, minF, maxF }: { series: Series[
 }
 export default function Plots({ runs }: { runs: MeasurementRun[] }) {
   const series = useMemo(() => runs.slice(0, 2).flatMap((run, runIndex) => { const reps = new Map<number, MeasurementPoint[]>(); for (const p of run.points) if (p.valid) { const list = reps.get(p.repetition) ?? []; list.push(p); reps.set(p.repetition, list); } return [...reps.entries()].map(([repetition, points]) => ({ run, runIndex, repetition, points })); }), [runs]);
-  const all = series.flatMap((s) => s.points); if (!all.length) return <div className="plot-empty"><strong>Tu próxima medición empieza aquí</strong><p>Conecta una PCB o activa el modo simulado.<br />Verás módulo, fase y Nyquist.</p></div>;
+  const all = series.flatMap((s) => s.points); if (!all.length) return <div className="plot-empty"><strong>Tu próxima medición empieza aquí</strong><p>Pulsa Medir para ver módulo, fase y Nyquist.</p></div>;
   const rawMinF = Math.min(...all.map((p) => p.frequency)), rawMaxF = Math.max(...all.map((p) => p.frequency)); const minF = 10 ** Math.floor(Math.log10(rawMinF)), maxF = 10 ** Math.ceil(Math.log10(rawMaxF));
   const [rawMinR, rawMaxR] = extent(all.map((p) => p.resistance), true), [rawMinX, rawMaxX] = extent(all.map((p) => -p.reactance), true); const scale = Math.min(width / (rawMaxR - rawMinR), height / (rawMaxX - rawMinX)); const visibleR = width / scale, visibleX = height / scale, minR = (rawMinR + rawMaxR - visibleR) / 2, minX = (rawMinX + rawMaxX - visibleX) / 2;
   const nx = (p: MeasurementPoint) => box.left + (p.resistance - minR) * scale, ny = (p: MeasurementPoint) => box.bottom - (-p.reactance - minX) * scale;

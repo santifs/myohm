@@ -1,65 +1,364 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, BarChart3, BookOpen, CheckCircle, Download, ExternalLink, Monitor, Play, Plug, Trash2 } from "lucide-react";
+import { ArrowRight, Bluetooth, BookOpen, ChevronDown, Download, FlaskConical, History, Play, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { BioMessClient } from "./ble";
 import { DEFAULT_CONFIG, MAX_SWEEP_FREQUENCY_HZ, exportCsv, exportFilteredJson, exportJson, filterPoints, loadHistory, saveHistory, simulateMeasurement, summarize, summarizeByFrequency, validateConfig } from "./core";
 import type { MeasurementRun, PointFilters, SweepConfig } from "./core";
 import Plots from "./components/Plots";
-import Guide from "./components/Guide";
+import Guide, { RawLog } from "./components/Guide";
+import Logo from "./components/Logo";
 
 const number = (n: number) => Number.isFinite(n) ? n.toLocaleString("es-ES", { maximumFractionDigits: 3 }) : "No válido";
-const duration = (ms?: number) => ms == null ? "—" : `${number(ms)} ms`;
+const khz = (hz: number) => hz >= 1000 ? `${(hz / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 })} kHz` : `${hz} Hz`;
+const duration = (ms?: number) => ms == null ? "—" : ms >= 1000 ? `${(ms / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 })} s` : `${Math.round(ms)} ms`;
 const PAGE_SIZE = 25;
+
+type Mode = "none" | "ble" | "simulation";
+type View = "plots" | "table" | "raw";
+type PointKey = keyof MeasurementRun["points"][number];
+
+const PRESETS: { id: string; label: string; detail: string; points: number; repetitions: number }[] = [
+  { id: "quick", label: "Rápido", detail: "16 puntos × 3", points: 16, repetitions: 3 },
+  { id: "standard", label: "Estándar", detail: "48 puntos × 5", points: 48, repetitions: 5 },
+  { id: "fine", label: "Detallado", detail: "100 puntos × 5", points: 100, repetitions: 5 },
+];
 
 export default function App() {
   const [config, setConfig] = useState<SweepConfig>({ ...DEFAULT_CONFIG });
-  const [mode, setMode] = useState<"none" | "ble" | "simulation">("none");
+  const [mode, setMode] = useState<Mode>("none");
   const [device, setDevice] = useState<{ serial: string; batteryPercent: number | null; batteryMv: number | null } | null>(null);
-  const [busy, setBusy] = useState(false), [connecting, setConnecting] = useState(false), [error, setError] = useState("");
-  const [run, setRun] = useState<MeasurementRun | null>(null), [progress, setProgress] = useState(""), [pattern, setPattern] = useState<"resistor" | "rc">("rc");
+  const [busy, setBusy] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [error, setError] = useState("");
+  const [run, setRun] = useState<MeasurementRun | null>(null);
+  const [progress, setProgress] = useState<{ pct: number | null; text: string } | null>(null);
+  const [pattern, setPattern] = useState<"resistor" | "rc">("rc");
   const [history, setHistory] = useState<MeasurementRun[]>(() => loadHistory(localStorage));
-  const [selectedIds, setSelectedIds] = useState<string[]>([]), [storageWarning, setStorageWarning] = useState("");
-  const [tableMode, setTableMode] = useState<"summary" | "raw">("summary"), [page, setPage] = useState(0);
-  const [filters, setFilters] = useState<PointFilters>({ validity: "all" }), [sort, setSort] = useState<{ key: keyof NonNullable<MeasurementRun>["points"][number]; asc: boolean }>({ key: "frequency", asc: true });
-  const [logs, setLogs] = useState<string[]>([]); const client = useRef<BioMessClient | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [storageWarning, setStorageWarning] = useState("");
+  const [view, setView] = useState<View>("plots");
+  const [tableMode, setTableMode] = useState<"summary" | "raw">("summary");
+  const [page, setPage] = useState(0);
+  const [filters, setFilters] = useState<PointFilters>({ validity: "all" });
+  const [sort, setSort] = useState<{ key: PointKey; asc: boolean }>({ key: "frequency", asc: true });
+  const [advanced, setAdvanced] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [logs, setLogs] = useState<string[]>([]);
+  const client = useRef<BioMessClient | null>(null);
+
   const log = (message: string) => setLogs((old) => [...old.slice(-49), `${new Date().toLocaleTimeString("es-ES")} · ${message}`]);
   useEffect(() => () => client.current?.disconnect(), []);
+
   const quality = useMemo(() => summarize(run?.points ?? []), [run]);
   const summary = useMemo(() => summarizeByFrequency(run?.points ?? []), [run]);
-  const filtered = useMemo(() => filterPoints(run?.points ?? [], filters).sort((a, b) => { const av = a[sort.key] as number | boolean, bv = b[sort.key] as number | boolean; return (Number(av) - Number(bv)) * (sort.asc ? 1 : -1); }), [run, filters, sort]);
+  const filtered = useMemo(() => filterPoints(run?.points ?? [], filters).sort((a, b) => (Number(a[sort.key]) - Number(b[sort.key])) * (sort.asc ? 1 : -1)), [run, filters, sort]);
   const comparedRuns = useMemo(() => selectedIds.map((id) => history.find((item) => item.id === id)).filter((item): item is MeasurementRun => Boolean(item)), [history, selectedIds]);
   const plotRuns = comparedRuns.length ? comparedRuns : run ? [run] : [];
-  const supported = window.isSecureContext && "bluetooth" in navigator, locked = busy || connecting;
+  const supported = window.isSecureContext && "bluetooth" in navigator;
+  const locked = busy || connecting;
+  const maxSweepHz = mode === "simulation" ? 200_000 : MAX_SWEEP_FREQUENCY_HZ;
+  const activePreset = PRESETS.find((p) => p.points === config.points && p.repetitions === config.repetitions)?.id;
 
-  function persist(next: MeasurementRun[]) { setHistory(next); if (!saveHistory(localStorage, next)) setStorageWarning("No hay espacio para guardar el historial. La medición sigue disponible y se puede exportar."); else setStorageWarning(""); }
-  async function connect() { setError(""); setConnecting(true); const next = new BioMessClient(() => { setMode("none"); setDevice(null); log("PCB desconectada. Vuelve a conectar para medir."); }); client.current = next; try { const info = await next.connect(); setDevice(info); setMode("ble"); log(`Conectado a ${info.serial || "BioMess"}`); } catch (e) { setError(e instanceof Error ? e.message : String(e)); next.disconnect(); } finally { setConnecting(false); } }
-  function simulation() { client.current?.disconnect(); client.current = null; setDevice(null); setMode("simulation"); setError(""); log("Modo simulado activado; sin conexión a PCB."); }
+  function persist(next: MeasurementRun[]) {
+    setHistory(next);
+    setStorageWarning(saveHistory(localStorage, next) ? "" : "No hay espacio para guardar el historial. La medición sigue disponible y se puede exportar.");
+  }
+
+  async function connect() {
+    setError("");
+    setConnecting(true);
+    const next = new BioMessClient(() => { setMode("none"); setDevice(null); log("PCB desconectada. Vuelve a conectar para medir."); });
+    client.current = next;
+    try {
+      const info = await next.connect();
+      setDevice(info);
+      setMode("ble");
+      log(`Conectado a ${info.serial || "Myohm"}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      next.disconnect();
+    } finally {
+      setConnecting(false);
+    }
+  }
+
+  function disconnect() {
+    client.current?.disconnect();
+    client.current = null;
+    setMode("none");
+    setDevice(null);
+    log(mode === "ble" ? "PCB desconectada." : "Modo simulado desactivado.");
+  }
+
+  function simulation() {
+    client.current?.disconnect();
+    client.current = null;
+    setDevice(null);
+    setMode("simulation");
+    setError("");
+    log("Modo simulado activado; sin conexión a PCB.");
+  }
+
   async function measure() {
-    setError(""); try { validateConfig(config); } catch (e) { setError(e instanceof Error ? e.message : String(e)); return; }
-    setBusy(true); setProgress("Preparando barrido…"); setRun(null); setSelectedIds([]);
+    setError("");
+    try { validateConfig(config); } catch (e) { setError(e instanceof Error ? e.message : String(e)); setAdvanced(true); return; }
+    setBusy(true);
+    setProgress({ pct: null, text: "Preparando barrido…" });
+    setRun(null);
+    setSelectedIds([]);
     try {
       let result: MeasurementRun;
-      if (mode === "simulation") { const start = performance.now(); result = simulateMeasurement(config, pattern); result.timing = { totalMs: performance.now() - start }; }
-      else result = await client.current!.measure(config, (_points, received, expected) => setProgress(`${Math.round(received / expected * 100)} % · ${received} / ${expected} bytes`));
-      result.name = `Medición ${new Date(result.startedAt).toLocaleString("es-ES")}`; result.notes = "";
-      setRun(result); setConfig({ ...result.config }); persist([result, ...history]); setPage(0);
+      if (mode === "simulation") {
+        const start = performance.now();
+        result = simulateMeasurement(config, pattern);
+        result.timing = { totalMs: performance.now() - start };
+      } else {
+        result = await client.current!.measure(config, (_points, received, expected) => setProgress({ pct: Math.round(received / expected * 100), text: `${received} / ${expected} bytes` }));
+      }
+      result.name = `Medición ${new Date(result.startedAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}`;
+      result.notes = "";
+      setRun(result);
+      setConfig({ ...result.config });
+      persist([result, ...history]);
+      setPage(0);
+      setView("plots");
       log(`Barrido completo: ${result.points.length} puntos · ${result.source === "ble" ? "PCB" : "simulado"}.`);
-    } catch (e) { setError(e instanceof Error ? e.message : String(e)); log("Barrido fallido; no se exporta como medición completa."); } finally { setBusy(false); setProgress(""); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      log("Barrido fallido; no se exporta como medición completa.");
+    } finally {
+      setBusy(false);
+      setProgress(null);
+    }
   }
-  function download(kind: "csv" | "json", filteredOnly = false) { if (!run) return; const content = kind === "csv" ? exportCsv(run, filteredOnly ? filtered : run.points) : filteredOnly ? exportFilteredJson(run, filtered) : exportJson(run); const url = URL.createObjectURL(new Blob([content], { type: kind === "csv" ? "text/csv;charset=utf-8" : "application/json" })); const a = document.createElement("a"); a.href = url; a.download = `biomess-${filteredOnly ? "filtrado" : "completo"}-${run.startedAt.replace(/[:.]/g, "-")}.${kind}`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
-  function sortBy(key: typeof sort.key) { setSort((old) => ({ key, asc: old.key === key ? !old.asc : true })); setPage(0); }
-  const maxSweepHz = mode === "simulation" ? 200_000 : MAX_SWEEP_FREQUENCY_HZ;
-  const fields: [keyof SweepConfig, string, number, number][] = [["startHz", "Inicio (Hz)", 4000, maxSweepHz], ["endHz", "Fin (Hz)", 4000, maxSweepHz], ["points", "Puntos", 2, 100], ["repetitions", "Repeticiones", 1, 10]];
-  return <><header><a className="brand" href="./"><Activity /><span>BioMess Lab</span></a><nav><a href="/">Santiago Lab</a><a href="#guia" onClick={() => { (document.getElementById("guia") as HTMLDetailsElement).open = true; }}><BookOpen size={18} />Guía de práctica</a><a href="https://santiagofs.com" target="_blank" rel="noreferrer">Mi sitio personal<ExternalLink size={15} /></a></nav></header>
-    <main><h1>Laboratorio de bioimpedancia</h1><p className="subtitle">Configura, mide y comprende la impedancia.</p><div className="workspace"><aside><h2>Configuración del instrumento</h2><h3>Conexión</h3><div className={`connection ${mode !== "none" ? "active" : ""}`}><Monitor size={26} /><div><strong>{mode === "simulation" ? "Modo simulado" : mode === "ble" ? "PCB conectada" : "Sin conexión"}</strong><small>{device ? `${device.serial} · ${device.batteryMv === null || device.batteryMv === 0 ? "Batería no disponible" : `${device.batteryPercent}% · ${device.batteryMv} mV`}` : mode === "simulation" ? "Instrumento simulado · Listo para medir" : "Conecta tu placa o prueba la simulación"}</small></div></div>
-      {mode === "ble" ? <button disabled={locked} onClick={() => { client.current?.disconnect(); setMode("none"); setDevice(null); log("PCB desconectada."); }}><Plug size={18} />Desconectar PCB</button> : <button className="primary" disabled={locked || !supported} onClick={connect}><Plug size={18} />{connecting ? "Conectando…" : "Conectar PCB"}</button>}<button disabled={locked || mode === "simulation"} onClick={simulation}><Play size={18} />Modo simulado</button>
-      {!supported && <p className="hint">Para conectar la PCB, usa HTTPS o localhost en Chrome/Edge con Web Bluetooth. La simulación sí está disponible.</p>}
-      <form onSubmit={(e) => { e.preventDefault(); void measure(); }}><fieldset disabled={locked}><legend>Parámetros de medición</legend><div className="fields">{fields.map(([key, label, min, max]) => <label key={key}>{label}<input type="number" required min={min} max={max} step="1" value={Number.isNaN(config[key]) ? "" : config[key]} onChange={(e) => setConfig((c) => ({ ...c, [key]: e.target.valueAsNumber }))} /></label>)}</div>{mode === "simulation" && <div className="patterns"><h3>Patrón de prueba</h3>{(["resistor", "rc"] as const).map((value) => <label key={value}><input type="radio" name="pattern" checked={pattern === value} onChange={() => setPattern(value)} />{value === "resistor" ? "Resistencia (R)" : "Circuito RC"}</label>)}</div>}</fieldset><button type="submit" className="primary measure" disabled={locked || mode === "none"}><Play size={18} />{busy ? "Midiendo…" : "Medir"}</button></form>
-      {busy && <div className="sweep-progress" role="status"><progress value={parseInt(progress) || undefined} max="100" />{progress}</div>}<p className="hint">{config.points * config.repetitions} puntos · {config.points * config.repetitions * 12} bytes esperados. Conserva la pestaña visible.</p>
-      <section className="history"><h3>Historial local</h3>{storageWarning && <p className="storage-warning">{storageWarning}</p>}{history.length === 0 ? <p className="hint">Las mediciones guardadas aparecerán aquí.</p> : history.map((item) => <div className="history-item" key={item.id}><label><input type="checkbox" checked={selectedIds.includes(item.id)} onChange={() => setSelectedIds((ids) => ids.includes(item.id) ? ids.filter((id) => id !== item.id) : ids.length < 2 ? [...ids, item.id] : [ids[1], item.id])} />Comparar</label><input aria-label="Nombre de la sesión" value={item.name ?? ""} onChange={(e) => persist(history.map((run) => run.id === item.id ? { ...run, name: e.target.value } : run))} /><textarea aria-label="Notas de la sesión" placeholder="Notas" value={item.notes ?? ""} onChange={(e) => persist(history.map((run) => run.id === item.id ? { ...run, notes: e.target.value } : run))} /><div><button onClick={() => { setRun(item); setSelectedIds([]); setConfig(item.config); }}>Abrir</button><button aria-label="Borrar sesión" onClick={() => { const next = history.filter((run) => run.id !== item.id); persist(next); setSelectedIds((ids) => ids.filter((id) => id !== item.id)); if (run?.id === item.id) setRun(null); }}><Trash2 size={14} /></button></div></div>)}</section>
-    </aside><div className="results-column">{error && <div className="error" role="alert">{error}</div>}<section className="results"><div className="results-toolbar"><h2>Espectro de impedancia</h2><div><button disabled={!run || busy} onClick={() => download("csv")}><Download size={16} />Run completo CSV</button><button disabled={!run || busy} onClick={() => download("json")}><Download size={16} />Run completo JSON</button></div></div><div className="result-body"><div className="result-state" role="status">{busy ? "Recibiendo medición; los resultados se mostrarán al finalizar…" : run ? run.source === "simulation" ? "Resultados simulados · No proceden de la PCB" : "Medición de PCB · Barrido completo" : "Sin mediciones todavía"}</div>
-      {run && <><p className="run-meta">{number(run.config.startHz)}–{number(run.config.endHz)} Hz · {run.config.points} puntos × {run.config.repetitions} repeticiones · {new Date(run.startedAt).toLocaleString("es-ES")}</p><div className="timing"><span>Configuración <strong>{duration(run.timing?.configMs)}</strong></span><span>Primer dato <strong>{duration(run.timing?.firstDataMs)}</strong></span><span>Recepción <strong>{duration(run.timing?.receiveMs)}</strong></span><span>Total <strong>{duration(run.timing?.totalMs)}</strong></span></div></>}
-      <Plots runs={plotRuns} /><h3>Resumen de calidad</h3><div className="quality"><div><BarChart3 /><span>Repetibilidad · CV máximo<strong>{quality.maxCvPercent === null ? "No estimable" : `${number(quality.maxCvPercent)} %`}</strong></span></div><div><CheckCircle /><span>Puntos válidos<strong>{quality.validCount} / {run?.points.length ?? 0}{quality.invalidCount ? ` · ${quality.invalidCount} no válidos` : ""}</strong></span></div></div>
-      <div className="table-toolbar"><div><button className={tableMode === "summary" ? "active" : ""} onClick={() => setTableMode("summary")}>Resumen por frecuencia ({summary.length})</button><button className={tableMode === "raw" ? "active" : ""} onClick={() => setTableMode("raw")}>Datos crudos ({run?.points.length ?? 0})</button></div>{tableMode === "raw" && <div className="filters"><label>Rep.<select value={filters.repetition ?? ""} onChange={(e) => { setFilters({ ...filters, repetition: e.target.value === "" ? null : Number(e.target.value) }); setPage(0); }}><option value="">Todas</option>{Array.from({ length: run?.config.repetitions ?? 0 }, (_, i) => <option key={i} value={i}>{i + 1}</option>)}</select></label><label>Hz mín.<input type="number" value={filters.minHz ?? ""} onChange={(e) => { setFilters({ ...filters, minHz: e.target.value ? Number(e.target.value) : null }); setPage(0); }} /></label><label>Hz máx.<input type="number" value={filters.maxHz ?? ""} onChange={(e) => { setFilters({ ...filters, maxHz: e.target.value ? Number(e.target.value) : null }); setPage(0); }} /></label><label>Validez<select value={filters.validity} onChange={(e) => { setFilters({ ...filters, validity: e.target.value as PointFilters["validity"] }); setPage(0); }}><option value="all">Todos</option><option value="valid">Válidos</option><option value="invalid">No válidos</option></select></label><button disabled={!run} onClick={() => download("csv", true)}>Exportar filtrados CSV</button><button disabled={!run} onClick={() => download("json", true)}>Exportar filtrados JSON</button></div>}</div>
-      <div className="table-scroll"><table><thead><tr>{tableMode === "raw" && <th><button onClick={() => sortBy("repetition")}>Rep.</button></th>}<th>{tableMode === "raw" ? <button onClick={() => sortBy("frequency")}>Hz</button> : "Hz"}</th><th>|Z| media (Ω)</th><th>Fase media (°)</th><th>R media (Ω)</th><th>X media (Ω)</th>{tableMode === "summary" && <><th>σ |Z|</th><th>σ fase</th><th>Válidos</th></>}</tr></thead><tbody>{tableMode === "summary" ? summary.map((p) => <tr key={p.frequency}><td>{number(p.frequency)}</td><td>{number(p.magnitude)}</td><td>{number(p.phase)}</td><td>{number(p.resistance)}</td><td>{number(p.reactance)}</td><td>{p.magnitudeSd == null ? "—" : number(p.magnitudeSd)}</td><td>{p.phaseSd == null ? "—" : number(p.phaseSd)}</td><td>{p.validCount}/{p.count}</td></tr>) : filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((p, i) => <tr key={`${p.repetition}-${p.index}-${i}`} className={!p.valid ? "invalid" : ""}><td>{p.repetition + 1}</td><td>{number(p.frequency)}</td><td>{number(p.magnitude)}</td><td>{number(p.phase)}</td><td>{number(p.resistance)}</td><td>{number(p.reactance)}</td></tr>)}{!(tableMode === "summary" ? summary.length : filtered.length) && <tr><td colSpan={9} className="table-empty">No hay datos para mostrar.</td></tr>}</tbody></table></div>{tableMode === "raw" && filtered.length > PAGE_SIZE && <div className="pagination"><button disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</button><span>Página {page + 1} de {Math.ceil(filtered.length / PAGE_SIZE)} · {filtered.length} filas filtradas</span><button disabled={(page + 1) * PAGE_SIZE >= filtered.length} onClick={() => setPage(page + 1)}>Siguiente</button></div>}
-    </div></section><Guide run={run} logs={logs} /></div></div></main></>;
+
+  function download(kind: "csv" | "json", filteredOnly = false) {
+    if (!run) return;
+    const content = kind === "csv" ? exportCsv(run, filteredOnly ? filtered : run.points) : filteredOnly ? exportFilteredJson(run, filtered) : exportJson(run);
+    const url = URL.createObjectURL(new Blob([content], { type: kind === "csv" ? "text/csv;charset=utf-8" : "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `myohm-${filteredOnly ? "filtrado" : "completo"}-${run.startedAt.replace(/[:.]/g, "-")}.${kind}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function sortBy(key: PointKey) { setSort((old) => ({ key, asc: old.key === key ? !old.asc : true })); setPage(0); }
+  function openRun(item: MeasurementRun) { setRun(item); setSelectedIds([]); setConfig(item.config); setView("plots"); setHistoryOpen(false); }
+  function toggleCompare(id: string) { setSelectedIds((ids) => ids.includes(id) ? ids.filter((x) => x !== id) : ids.length < 2 ? [...ids, id] : [ids[1], id]); }
+  function remove(id: string) { persist(history.filter((r) => r.id !== id)); setSelectedIds((ids) => ids.filter((x) => x !== id)); if (run?.id === id) setRun(null); }
+
+  const fields: [keyof SweepConfig, string, number, number][] = [["startHz", "Desde (Hz)", 4000, maxSweepHz], ["endHz", "Hasta (Hz)", 4000, maxSweepHz], ["points", "Puntos", 2, 100], ["repetitions", "Repeticiones", 1, 10]];
+  const statusText = mode === "ble" ? (device?.serial || "Myohm conectado") : mode === "simulation" ? "Simulación" : connecting ? "Conectando…" : "Sin conectar";
+  const battery = device && device.batteryMv ? `${device.batteryPercent}% batería` : null;
+
+  return <>
+    <header className="topbar">
+      <a className="brand" href="./"><Logo width={96} /><span className="brand-tag">Lab</span></a>
+      <div className="topbar-actions">
+        <button className={`status-pill ${mode}`} onClick={() => mode === "none" ? (supported ? void connect() : simulation()) : undefined} disabled={locked || mode !== "none"} aria-live="polite">
+          <span className="dot" />{statusText}{battery && <small>{battery}</small>}
+        </button>
+        <button className="icon-btn" onClick={() => setHistoryOpen(true)} aria-label="Historial"><History size={18} />{history.length > 0 && <span className="badge">{history.length}</span>}</button>
+        <button className="icon-btn" onClick={() => setGuideOpen(true)} aria-label="Guía de práctica"><BookOpen size={18} /></button>
+      </div>
+    </header>
+
+    <main>
+      {error && <div className="banner error" role="alert"><span>{error}</span><button className="icon-btn ghost" onClick={() => setError("")} aria-label="Cerrar aviso"><X size={16} /></button></div>}
+
+      {mode === "none" && !run && !comparedRuns.length ? (
+        <section className="welcome">
+          <p className="eyebrow">Laboratorio de bioimpedancia</p>
+          <h1>¿Cómo quieres medir hoy?</h1>
+          <p className="lead">Mide un espectro de impedancia con tu placa Myohm o practica primero con un circuito simulado. Todo se queda en tu navegador.</p>
+          <div className="choices">
+            <button className="choice dark" onClick={connect} disabled={locked || !supported}>
+              <span className="choice-icon"><Bluetooth size={24} /></span>
+              <span className="choice-title">{connecting ? "Buscando placa…" : "Conectar Myohm"}</span>
+              <span className="choice-sub">{supported ? "Enciende la placa y emparéjala por Bluetooth." : "Necesitas Chrome o Edge con Web Bluetooth (HTTPS o localhost)."}</span>
+              <span className="choice-arrow"><ArrowRight size={18} /></span>
+            </button>
+            <button className="choice" onClick={simulation} disabled={locked}>
+              <span className="choice-icon"><FlaskConical size={24} /></span>
+              <span className="choice-title">Probar simulación</span>
+              <span className="choice-sub">Una resistencia o un circuito RC virtual, sin hardware.</span>
+              <span className="choice-arrow"><ArrowRight size={18} /></span>
+            </button>
+          </div>
+          <ol className="steps">
+            <li><span>1</span>Conecta o simula</li>
+            <li><span>2</span>Elige el barrido</li>
+            <li><span>3</span>Mide y exporta</li>
+          </ol>
+          {history.length > 0 && <button className="link-btn" onClick={() => setHistoryOpen(true)}><History size={16} />Ver {history.length} {history.length === 1 ? "medición guardada" : "mediciones guardadas"}</button>}
+        </section>
+      ) : (
+        <div className="workspace">
+          <aside className="setup">
+            {mode === "none" ? <div className="card device">
+              <div className="device-icon none"><Bluetooth size={22} /></div>
+              <div className="device-text"><span className="label">Instrumento</span><strong>Sin conectar</strong></div>
+              <div className="device-buttons">
+                {supported && <button className="text-btn" onClick={connect} disabled={locked}>Conectar</button>}
+                <button className="text-btn" onClick={simulation} disabled={locked}>Simular</button>
+              </div>
+            </div> : <div className="card device">
+              <div className={`device-icon ${mode}`}>{mode === "ble" ? <Bluetooth size={22} /> : <FlaskConical size={22} />}</div>
+              <div className="device-text">
+                <span className="label">{mode === "ble" ? "Placa conectada" : "Instrumento simulado"}</span>
+                <strong>{mode === "ble" ? (device?.serial || "Myohm") : "Sin hardware"}</strong>
+                {mode === "ble" && <small>{battery ?? "Batería no disponible"}</small>}
+              </div>
+              <button className="text-btn" onClick={disconnect} disabled={locked}>{mode === "ble" ? "Desconectar" : "Salir"}</button>
+            </div>}
+
+            <form className="card" onSubmit={(e) => { e.preventDefault(); void measure(); }}>
+              <h2>Barrido</h2>
+              <p className="muted small">{khz(config.startHz || 0)} – {khz(config.endHz || 0)} · {config.points * config.repetitions || 0} puntos en total</p>
+              <fieldset disabled={locked}>
+                {mode === "simulation" && <>
+                  <span className="section-label">Circuito de prueba</span>
+                  <div className="segmented">
+                    {(["rc", "resistor"] as const).map((value) => <button type="button" key={value} className={pattern === value ? "on" : ""} onClick={() => setPattern(value)}>{value === "resistor" ? "Resistencia 1 kΩ" : "Circuito RC"}</button>)}
+                  </div>
+                </>}
+                <span className="section-label">Resolución</span>
+                <div className="presets">
+                  {PRESETS.map((p) => <button type="button" key={p.id} className={activePreset === p.id ? "on" : ""} onClick={() => setConfig((c) => ({ ...c, points: p.points, repetitions: p.repetitions }))}><strong>{p.label}</strong><small>{p.detail}</small></button>)}
+                </div>
+                <button type="button" className={`disclosure ${advanced ? "open" : ""}`} onClick={() => setAdvanced(!advanced)} aria-expanded={advanced}><SlidersHorizontal size={16} />Ajustes avanzados<ChevronDown size={16} /></button>
+                {advanced && <div className="fields">
+                  {fields.map(([key, label, min, max]) => <label key={key}>{label}<input type="number" required min={min} max={max} step="1" value={Number.isNaN(config[key]) ? "" : config[key]} onChange={(e) => setConfig((c) => ({ ...c, [key]: e.target.valueAsNumber }))} /></label>)}
+                </div>}
+              </fieldset>
+              {busy && progress ? (
+                <div className="progress" role="status">
+                  <div className="bar"><span style={{ width: progress.pct == null ? "35%" : `${progress.pct}%` }} className={progress.pct == null ? "indeterminate" : ""} /></div>
+                  <span>{progress.pct != null && <strong>{progress.pct} % · </strong>}{progress.text}</span>
+                </div>
+              ) : (
+                <button type="submit" className="primary big" disabled={locked || mode === "none"}><Play size={18} />Medir</button>
+              )}
+              <p className="muted small center">Mantén esta pestaña visible mientras mide.</p>
+            </form>
+          </aside>
+
+          <section className="results">
+            {!run && !comparedRuns.length ? (
+              <div className="card empty">
+                <div className="empty-art"><Logo width={120} /></div>
+                <h2>{busy ? "Midiendo…" : "Listo para medir"}</h2>
+                <p className="muted">{busy ? "Los resultados aparecerán al terminar el barrido." : <>Pulsa <strong>Medir</strong> y verás aquí el módulo, la fase y el diagrama de Nyquist.</>}</p>
+              </div>
+            ) : <>
+              <div className="results-head">
+                <div>
+                  {run && <span className={`tag ${run.source}`}>{run.source === "simulation" ? "Simulado" : "Medición real"}</span>}
+                  {comparedRuns.length > 0 && <span className="tag compare">Comparando {comparedRuns.length}</span>}
+                  <h1>{comparedRuns.length > 1 ? "Comparación" : (run?.name ?? comparedRuns[0]?.name)}</h1>
+                  {run && <p className="muted small">{khz(run.config.startHz)} – {khz(run.config.endHz)} · {run.config.points} puntos × {run.config.repetitions} repeticiones</p>}
+                </div>
+                {run && <div className="export">
+                  <button onClick={() => download("csv")} disabled={busy}><Download size={16} />CSV</button>
+                  <button onClick={() => download("json")} disabled={busy}><Download size={16} />JSON</button>
+                </div>}
+              </div>
+
+              {run && <div className="kpis">
+                <div className="kpi"><span>Repetibilidad</span><strong>{quality.maxCvPercent === null ? "—" : `${number(quality.maxCvPercent)} %`}</strong><small>CV máximo de |Z|</small></div>
+                <div className={`kpi ${quality.invalidCount ? "warn" : "ok"}`}><span>Puntos válidos</span><strong>{quality.validCount}<em>/{run.points.length}</em></strong><small>{quality.invalidCount ? `${quality.invalidCount} descartados` : "Todos correctos"}</small></div>
+                <div className="kpi"><span>Duración</span><strong>{duration(run.timing?.totalMs)}</strong><small>{run.timing?.firstDataMs != null ? `1er dato ${duration(run.timing.firstDataMs)}` : "Barrido completo"}</small></div>
+              </div>}
+
+              <div className="segmented tabs" role="tablist">
+                {([["plots", "Gráficas"], ["table", "Tabla"], ["raw", "Datos BLE"]] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={view === id} className={view === id ? "on" : ""} onClick={() => setView(id)}>{label}</button>)}
+              </div>
+
+              {view === "plots" && <Plots runs={plotRuns} />}
+
+              {view === "table" && run && <div className="card table-card">
+                <div className="table-toolbar">
+                  <div className="segmented small">
+                    <button className={tableMode === "summary" ? "on" : ""} onClick={() => setTableMode("summary")}>Por frecuencia ({summary.length})</button>
+                    <button className={tableMode === "raw" ? "on" : ""} onClick={() => setTableMode("raw")}>Crudos ({run.points.length})</button>
+                  </div>
+                  {tableMode === "raw" && <div className="filters">
+                    <label>Rep.<select value={filters.repetition ?? ""} onChange={(e) => { setFilters({ ...filters, repetition: e.target.value === "" ? null : Number(e.target.value) }); setPage(0); }}><option value="">Todas</option>{Array.from({ length: run.config.repetitions }, (_, i) => <option key={i} value={i}>{i + 1}</option>)}</select></label>
+                    <label>Hz mín.<input type="number" value={filters.minHz ?? ""} onChange={(e) => { setFilters({ ...filters, minHz: e.target.value ? Number(e.target.value) : null }); setPage(0); }} /></label>
+                    <label>Hz máx.<input type="number" value={filters.maxHz ?? ""} onChange={(e) => { setFilters({ ...filters, maxHz: e.target.value ? Number(e.target.value) : null }); setPage(0); }} /></label>
+                    <label>Validez<select value={filters.validity} onChange={(e) => { setFilters({ ...filters, validity: e.target.value as PointFilters["validity"] }); setPage(0); }}><option value="all">Todos</option><option value="valid">Válidos</option><option value="invalid">No válidos</option></select></label>
+                    <button onClick={() => download("csv", true)}><Download size={14} />Filtrados CSV</button>
+                    <button onClick={() => download("json", true)}><Download size={14} />JSON</button>
+                  </div>}
+                </div>
+                <div className="table-scroll"><table>
+                  <thead><tr>
+                    {tableMode === "raw" && <th><button onClick={() => sortBy("repetition")}>Rep.</button></th>}
+                    <th>{tableMode === "raw" ? <button onClick={() => sortBy("frequency")}>Hz</button> : "Hz"}</th>
+                    <th>|Z| (Ω)</th><th>Fase (°)</th><th>R (Ω)</th><th>X (Ω)</th>
+                    {tableMode === "summary" && <><th>σ |Z|</th><th>σ fase</th><th>Válidos</th></>}
+                  </tr></thead>
+                  <tbody>
+                    {tableMode === "summary"
+                      ? summary.map((p) => <tr key={p.frequency}><td>{number(p.frequency)}</td><td>{number(p.magnitude)}</td><td>{number(p.phase)}</td><td>{number(p.resistance)}</td><td>{number(p.reactance)}</td><td>{p.magnitudeSd == null ? "—" : number(p.magnitudeSd)}</td><td>{p.phaseSd == null ? "—" : number(p.phaseSd)}</td><td>{p.validCount}/{p.count}</td></tr>)
+                      : filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((p, i) => <tr key={`${p.repetition}-${p.index}-${i}`} className={!p.valid ? "invalid" : ""}><td>{p.repetition + 1}</td><td>{number(p.frequency)}</td><td>{number(p.magnitude)}</td><td>{number(p.phase)}</td><td>{number(p.resistance)}</td><td>{number(p.reactance)}</td></tr>)}
+                    {!(tableMode === "summary" ? summary.length : filtered.length) && <tr><td colSpan={9} className="table-empty">No hay datos para mostrar.</td></tr>}
+                  </tbody>
+                </table></div>
+                {tableMode === "raw" && filtered.length > PAGE_SIZE && <div className="pagination">
+                  <button disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</button>
+                  <span>{page + 1} / {Math.ceil(filtered.length / PAGE_SIZE)} · {filtered.length} filas</span>
+                  <button disabled={(page + 1) * PAGE_SIZE >= filtered.length} onClick={() => setPage(page + 1)}>Siguiente</button>
+                </div>}
+              </div>}
+              {view === "table" && !run && <div className="card"><p className="muted">Abre una medición para ver su tabla.</p></div>}
+
+              {view === "raw" && <RawLog run={run} logs={logs} />}
+            </>}
+          </section>
+        </div>
+      )}
+    </main>
+
+    <footer className="footer"><a href="/">Santiago Lab</a><span>·</span><a href="https://santiagofs.com" target="_blank" rel="noreferrer">santiagofs.com</a></footer>
+
+    {historyOpen && <Sheet title="Historial" onClose={() => setHistoryOpen(false)}>
+      {storageWarning && <p className="banner warn">{storageWarning}</p>}
+      {history.length === 0 ? <p className="muted">Las mediciones aparecerán aquí. Se guardan solo en este navegador.</p> : <>
+        <p className="muted small">Marca dos mediciones para superponerlas en las gráficas.</p>
+        <div className="history-list">
+          {history.map((item) => <div className={`history-item ${run?.id === item.id ? "current" : ""}`} key={item.id}>
+            <label className="check"><input type="checkbox" checked={selectedIds.includes(item.id)} onChange={() => toggleCompare(item.id)} aria-label="Comparar" /></label>
+            <div className="history-body">
+              <input className="name" aria-label="Nombre de la sesión" value={item.name ?? ""} onChange={(e) => persist(history.map((r) => r.id === item.id ? { ...r, name: e.target.value } : r))} />
+              <small>{item.source === "simulation" ? "Simulado" : "Placa"} · {khz(item.config.startHz)}–{khz(item.config.endHz)} · {item.points.length} puntos</small>
+              <textarea aria-label="Notas de la sesión" placeholder="Añadir nota…" rows={1} value={item.notes ?? ""} onChange={(e) => persist(history.map((r) => r.id === item.id ? { ...r, notes: e.target.value } : r))} />
+            </div>
+            <div className="history-actions">
+              <button className="text-btn" onClick={() => openRun(item)}>Abrir</button>
+              <button className="icon-btn ghost" aria-label="Borrar sesión" onClick={() => remove(item.id)}><Trash2 size={16} /></button>
+            </div>
+          </div>)}
+        </div>
+        {selectedIds.length > 0 && <button className="primary big" onClick={() => { setView("plots"); setHistoryOpen(false); }}>Ver comparación ({selectedIds.length})</button>}
+      </>}
+    </Sheet>}
+
+    {guideOpen && <Sheet title="Guía de práctica" onClose={() => setGuideOpen(false)}><Guide /></Sheet>}
+  </>;
+}
+
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return <div className="sheet-backdrop" onClick={onClose}>
+    <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+      <div className="sheet-head"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Cerrar"><X size={18} /></button></div>
+      <div className="sheet-body">{children}</div>
+    </div>
+  </div>;
 }
