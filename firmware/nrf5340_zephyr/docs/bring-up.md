@@ -2,7 +2,7 @@
 
 Use this checklist when preparing a new board or when handing the repo to someone who has not worked on the firmware before. If you only need the shortest command path first, start with `docs/quickstart.md`.
 
-For the current pass/fail matrix, see `docs/implementation-status.md`.
+See the [validation matrix](validation-matrix.md) for test coverage.
 For failure triage during any step, see `docs/troubleshooting.md`.
 
 ## 1. Know what this firmware does

@@ -266,49 +266,6 @@ AD5940_ReadWriteNBytes(NULL, RecvBuffer, 3);
 
 **Por qué:** Bug preexistente en la librería de Analog Devices. El buffer era más pequeño que el tamaño de la transferencia SPI. En el ADuCM3029 funcionaba por suerte (lo que había en el stack no se corrompía de forma visible). En nRF5340 con Zephyr, la corrupción de stack puede causar crashes.
 
-## Debugging: caso real y lecciones aprendidas
+## Diagnóstico
 
-### Qué pasó
-
-Durante el desarrollo, el AD5940 mostraba síntomas erráticos: lecturas SPI devolvían 0xFFFF o 0x0000, la calibración se colgaba, el chip dejaba de responder tras iniciar mediciones. Se fueron acumulando workarounds (delays entre bytes SPI, retry loops, polling de GPIOs como backup) que "mejoraban algo" pero nunca resolvían el problema.
-
-**La causa raíz era un jumper faltante en la evaluation board.** Sin alimentación correcta, ninguna solución software iba a funcionar. Una vez puesto el jumper, se quitaron todos los workarounds y el código funcionó limpio.
-
-### Cómo hay que hacerlo
-
-**1. Verificar lo físico primero (siempre)**
-- ¿Hay alimentación? ¿Se enciende algún LED?
-- ¿Los cables/jumpers están bien?
-- ¿El voltaje es correcto? (medir con multímetro)
-- Con el analizador lógico: ¿MISO responde o está flotando?
-
-Si MISO está a 0xFF constante, el chip no está respondiendo. No es un problema de software.
-
-**2. Validar la comunicación básica antes de complicar**
-- Leer CHIPID (registro conocido, valor fijo: 0x5502)
-- Si no lee bien, NO seguir adelante. El problema es de conexión/alimentación
-- No añadir retries como solución — los retries esconden el problema
-
-**3. Un cambio a la vez**
-- Cambiar una sola cosa, probar, confirmar
-- Si funciona: commit y siguiente
-- Si no funciona: revertir y probar otra cosa
-- Nunca acumular 5 cambios sin saber cuál fue el que arregló
-
-**4. Distinguir workaround de fix**
-- **Workaround:** "si reintento 100 veces funciona" → estás escondiendo el problema
-- **Fix:** "el chip necesita 40µs para despertar de hibernate y no se los estoy dando" → estás resolviendo la causa
-
-**5. Cuando nada tiene sentido, volver a lo físico**
-- Si el software parece correcto pero nada funciona, el problema casi seguro es hardware
-- Revisar alimentación, conexiones, jumpers, soldaduras
-- Un osciloscopio o analizador lógico es imprescindible
-
-## Resumen
-
-1. **Solo se porta el Port.c** — implementar 7+2 funciones para tu plataforma
-2. **CS es manual** — la librería lo controla, no Zephyr
-3. **El chip hiberna entre mediciones** — CS LOW lo despierta, necesita ~40µs de delay
-4. **ACTIVE_LOW en Zephyr** — logical 1 = pin LOW, cuidado con esto
-5. **Verificar hardware primero** — alimentación, jumpers, señales con osciloscopio ANTES de tocar software
-6. **No tocar ad5940.c** — si algo no funciona, el problema está en el port o en el hardware, no en la librería del fabricante
+Si el periférico no responde por SPI, verifica alimentación, conexiones, pinout y reset antes de ajustar temporizaciones. Consulta la [guía de diagnóstico](troubleshooting.md).

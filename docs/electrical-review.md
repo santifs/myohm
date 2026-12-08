@@ -41,20 +41,19 @@ del PMIC (SW1 y LED0–2). Los avisos restantes son 16 nombres de red múltiples
 etiquetas aisladas. El [triage](../reports/erc-triage.md) se regenera con cada ejecución
 de `python3 tools/check_hardware.py`; el comando sigue fallando mientras haya incidencias.
 
-## Decisiones pendientes del diseñador
+## Comprobaciones pendientes
 
 1. Confirmar BUCK2 como única alimentación de 3,0 V y BUCK1 sin uso. Conservar por
    ahora VSET1 a masa, SW1 abierto y VOUT1 a VSYS; contrastar la terminación del
    convertidor inactivo con el esquema Nordic, además de comprobar estado retenido.
-2. R7 aclarada por el diseñador el 2026-09-24: sustituye deliberadamente al NTC
+2. R7 sustituye al NTC
    porque la batería no lo incorpora. Esta opción está documentada en el kit Nordic;
-   falta acreditar las protecciones de la batería. El 2026-09-24 se aclara: USB permitido
+   falta acreditar las protecciones de la batería. USB permitido
    para medir patrones R/C en banco, pero desconectado en medidas sobre personas;
    los criterios por modo figuran en [validación](validation.md).
    No habilitar carga de la batería desconocida por inferencia.
 3. Revisar L3 entre DCCH y la alimentación común VDD/VDDH: en la referencia Nordic
    QKAA, configuración 2, ese inductor no es necesario para modo de tensión normal.
-   El diseñador no recuerda su motivo específico y se basó en ejemplos oficiales.
    Se conserva; no se considera un fallo demostrado por diferir de una configuración.
 4. Identificar antena exacta y pasivos críticos para poder aprobar huellas, RF y BOM.
 
@@ -62,11 +61,7 @@ La referencia descargada de [Nordic](https://www.nordicsemi.com/Products/nRF5340
 es el paquete global 1.3, que contiene QKAA 1.2; no confundir ambas revisiones.
 No se incorpora material de terceros adicional al repositorio ni se cambia su licencia.
 
-## Aclaración del diseñador y contraste — 24 de septiembre de 2026
-
-El diseñador cree haber seguido esquemas de documentación/application notes;
-no identifica la referencia exacta para BUCK1 o L3. No se registra esa memoria como
-confirmación de una configuración concreta.
+## Alimentación y uso de USB
 
 La [guía del nPM1304 EK](https://docs.nordicsemi.com/r/bundle/ug_npm1304_ek/page/ug/npm1300_ek/ntc.html)
 contempla expresamente una resistencia de 10 kΩ cuando la batería carece de NTC.
@@ -77,7 +72,7 @@ La [ficha del nPM1304, Supported battery types](https://docs.nordicsemi.com/r/bu
 exige protección de sobretensión, subtensión y sobrecorriente de descarga en el
 pack; en ausencia de NTC, también fusible térmico. La protección térmica interna
 del PMIC mide su propio chip y no acredita la protección térmica de la batería.
-Para la celda AliExpress sin ficha no están demostradas estas condiciones. La
+Para una celda sin ficha no están demostradas estas condiciones. La
 inhibición de carga del candidato se mantiene por esa incertidumbre, no porque
 una resistencia fija esté prohibida por Nordic.
 

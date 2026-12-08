@@ -30,7 +30,7 @@ The notes are in Spanish.
 - **`VV150_2026-10-07/zb100_fhi`** was mounted with banks S4 and S5 swapped by mistake, as recorded in its note: F+ 10 kΩ, F− 402 Ω, S+ 402 Ω and S− 4.99 kΩ. It is therefore a voltage-contact test, not a repeat of `zb100_fhi`.
 - **`zb100p200`** is two resistors in series (300 Ω). An older note in the 7 October session says it is in parallel (66.7 Ω); the measured data and the switch logic show it is in series.
 - **Load values are nominal.** Tolerances are 0.1 %, except 300 Ω, 510 Ω and 2 kΩ at 1 % and the capacitors at 5–10 %. The resistors were not measured independently, so these files do not constitute a calibrated uncertainty budget.
-- **Unit name.** `device` is the BLE name of the unit; `Messi-05` is an internal nickname for this one board.
+- **Unit name.** `device` contains the Bluetooth name of the board used for the measurement.
 
 ## License
 

@@ -8,4 +8,4 @@ This grant applies only to rights held by the contributors. Existing third-party
 
 Data, participant records, externally authored papers/images, CAD assets, documentation prose, trademarks and logos receive no new licence under this software grant. Include the applicable third-party notices with distributions; preserve modification notices and upstream NOTICE files where required.
 
-Applied on 14 October 2026 by instruction of the project maintainer. No warranty is provided, as detailed in the licence.
+No warranty is provided, as detailed in the licence.

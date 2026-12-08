@@ -7,4 +7,4 @@ Myohm application sources are derived from the BioMess project; on 2026-10-22 th
 - Build tools include Gradle (Apache-2.0), Android Gradle Plugin (Apache-2.0), Kotlin Gradle Plugin (Apache-2.0), and XcodeGen (MIT, external tool). Wrapper scripts retain upstream headers.
 - Test dependencies include JUnit 4 (EPL-1.0), Hamcrest (BSD-3-Clause), Robolectric (MIT), and AndroidX test libraries (Apache-2.0); these test libraries are not application runtime dependencies.
 
-The repository `LICENSES/Apache-2.0.txt` supplies the Apache licence. Preserve all embedded upstream notices when distributing artifacts. A complete release-specific transitive licence inventory remains a release packaging check. Supabase and Ktor dependencies have been removed.
+The repository `LICENSES/Apache-2.0.txt` supplies the Apache licence. Preserve all embedded upstream notices when distributing artifacts. A complete release-specific transitive licence inventory remains a release packaging check.
