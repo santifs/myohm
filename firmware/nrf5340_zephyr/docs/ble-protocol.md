@@ -37,6 +37,7 @@ Central devices can reject or modify connection-parameter requests. Mobile clien
 | Sweep start | `0000c013-0000-1000-8000-00805f9b34fb` | Read, Write | `float32` Hz, little-endian. |
 | Sweep stop | `0000c014-0000-1000-8000-00805f9b34fb` | Read, Write | `float32` Hz, little-endian. |
 | Sweep points | `0000c015-0000-1000-8000-00805f9b34fb` | Read, Write | `uint32`, little-endian. Firmware clamps to `2..100` because log/linear sweep spacing requires at least two endpoints. |
+| Sweep spacing (optional) | `0000c016-0000-1000-8000-00805f9b34fb` | Read, Write | `uint8`, `0` for linear or `1` for logarithmic (boot default). |
 | Repetitions | `0000c017-0000-1000-8000-00805f9b34fb` | Read, Write | `uint8`. Firmware clamps to `1..10`. |
 | Excitation amplitude (optional) | `0000c018-0000-1000-8000-00805f9b34fb` | Read, Write | `uint16` mVpp at the HSDAC, little-endian. Firmware clamps to `50..800`. See [Excitation amplitude](#excitation-amplitude). |
 | IMU quaternion | `0000c201-0000-1000-8000-00805f9b34fb` | Read, Notify | Four `float32` values. Currently zero-filled. |
@@ -45,7 +46,7 @@ Central devices can reject or modify connection-parameter requests. Mobile clien
 
 Config characteristics are intentionally present in both Control and Config services because the current iOS code writes some config values through `AF00` and reads them through `AF01`.
 
-`0xC018` was added after the Android, iOS and web clients in this repository were written. It is appended as the last characteristic of `AF00` and `AF01`, so clients that look characteristics up by UUID keep working and simply use the build default. The addition does shift the attribute handles of later services; clients that cache handles across firmware updates must rediscover services (the firmware exposes Service Changed and the GATT database hash). Clients should treat `0xC018` as optional and check for it before writing.
+`0xC018` was added after the Android, iOS and web clients in this repository were written. It precedes the restored `0xC016` characteristic in both `AF00` and `AF01`, so clients that look characteristics up by UUID keep working and simply use the build default. The addition does shift the attribute handles of later services; clients that cache handles across firmware updates must rediscover services (the firmware exposes Service Changed and the GATT database hash). Clients should treat `0xC018` as optional and check for it before writing.
 
 Clients should read `Sweep points` (`0xC015`) after writing configuration and use the returned value to calculate expected stream length. The firmware clamps points to `2..100`; Android and iOS are patched to use the firmware-effective value before waiting for measurement bytes.
 

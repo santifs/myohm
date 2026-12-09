@@ -148,7 +148,8 @@ export default function App() {
   function toggleCompare(id: string) { setSelectedIds((ids) => ids.includes(id) ? ids.filter((x) => x !== id) : ids.length < 2 ? [...ids, id] : [ids[1], id]); }
   function remove(id: string) { persist(history.filter((r) => r.id !== id)); setSelectedIds((ids) => ids.filter((x) => x !== id)); if (run?.id === id) setRun(null); }
 
-  const fields: [keyof SweepConfig, string, number, number][] = [["startHz", "Desde (Hz)", 4000, maxSweepHz], ["endHz", "Hasta (Hz)", 4000, maxSweepHz], ["points", "Puntos", 2, 100], ["repetitions", "Repeticiones", 1, 10]];
+  const fields: [keyof SweepConfig, string, number, number][] = [["startHz", "Desde (Hz)", 0, maxSweepHz], ["endHz", "Hasta (Hz)", 0, maxSweepHz], ["points", "Puntos", 2, 100], ["repetitions", "Repeticiones", 1, 10]];
+  const belowStandardRange = config.startHz > 0 && config.startHz < DEFAULT_CONFIG.startHz;
   const statusText = mode === "ble" ? (device?.serial || "Myohm conectado") : mode === "simulation" ? "Simulación" : connecting ? "Conectando…" : "Sin conectar";
   const battery = device && device.batteryMv ? `${device.batteryPercent}% batería` : null;
 
@@ -229,9 +230,10 @@ export default function App() {
                 </div>
                 <button type="button" className={`disclosure ${advanced ? "open" : ""}`} onClick={() => setAdvanced(!advanced)} aria-expanded={advanced}><SlidersHorizontal size={16} />Ajustes avanzados<ChevronDown size={16} /></button>
                 {advanced && <div className="fields">
-                  {fields.map(([key, label, min, max]) => <label key={key}>{label}<input type="number" required min={min} max={max} step="1" value={Number.isNaN(config[key]) ? "" : config[key]} onChange={(e) => setConfig((c) => ({ ...c, [key]: e.target.valueAsNumber }))} /></label>)}
+                  {fields.map(([key, label, min, max]) => <label key={key}>{label}<input type="number" required min={min} max={max} step={min === 0 ? "any" : 1} value={Number.isNaN(config[key]) ? "" : config[key]} onChange={(e) => setConfig((c) => ({ ...c, [key]: e.target.valueAsNumber }))} /></label>)}
                 </div>}
               </fieldset>
+              {belowStandardRange && <p className="banner warn" role="status">Por debajo de 4 kHz puede haber más ruido y error de medida.</p>}
               {busy && progress ? (
                 <div className="progress" role="status">
                   <div className="bar"><span style={{ width: progress.pct == null ? "35%" : `${progress.pct}%` }} className={progress.pct == null ? "indeterminate" : ""} /></div>

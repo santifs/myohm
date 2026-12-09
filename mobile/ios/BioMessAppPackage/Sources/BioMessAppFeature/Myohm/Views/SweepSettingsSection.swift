@@ -27,6 +27,9 @@ struct SweepSettingsSection: View {
             ForEach(Array(draft.problems.enumerated()), id: \.offset) { _, problem in
                 Text(Self.text(for: problem)).font(MyohmFont.caption).foregroundStyle(MyohmColor.accent)
             }
+            if draft.isValid && draft.startHz < SweepSettings.default.startHz {
+                Text(L("Below 4 kHz, measurements may show more noise and error.")).font(MyohmFont.caption)
+            }
             Button(L("Save")) {
                 draft.save()
                 saved = draft
@@ -74,7 +77,8 @@ struct SweepSettingsSection: View {
     }
 
     private static func kHzText(_ hz: Double) -> String {
-        MyohmFormat.number(hz / 1000, digits: hz.truncatingRemainder(dividingBy: 1000) == 0 ? 0 : 1)
+        let value = String(hz / 1000)
+        return value.hasSuffix(".0") ? String(value.dropLast(2)) : value
     }
 
     private static func parseKHz(_ text: String) -> Double? {
@@ -85,8 +89,8 @@ struct SweepSettingsSection: View {
         switch problem {
         case .points: return L("Points per sweep: between 2 and 100.")
         case .repetitions: return L("Sweeps: between 1 and 10.")
-        case .start: return L("Start frequency: between 1 and 50 kHz.")
-        case .stop: return L("Stop frequency: between 50 and 198 kHz.")
+        case .start: return L("Start frequency must be positive and below 198 kHz.")
+        case .stop: return L("Stop frequency must be positive and at most 198 kHz.")
         case .order: return L("The start frequency must be lower than the stop frequency.")
         }
     }

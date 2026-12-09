@@ -158,8 +158,8 @@ def build_manifest(hex_path: Path, network_hex_path: Path | None, report_path: P
             "firmware/nrf5340_zephyr/tools/run_verification.py "
             "--flash --uart --ble --report /tmp/biomess_board_verification.md"
         ),
-        "docs": [str(path.relative_to(FIRMWARE_DIR)) for path in DEFAULT_DOCS if path.exists()],
-        "tools": [str(path.relative_to(FIRMWARE_DIR)) for path in DEFAULT_TOOLS if path.exists()],
+        "docs": [path.relative_to(FIRMWARE_DIR).as_posix() for path in DEFAULT_DOCS if path.exists()],
+        "tools": [path.relative_to(FIRMWARE_DIR).as_posix() for path in DEFAULT_TOOLS if path.exists()],
     }
 
 
@@ -339,13 +339,13 @@ def main() -> None:
             archive.write(args.summary_json.resolve(), "verification-summary.json")
         for doc_path in DEFAULT_DOCS:
             if doc_path.exists():
-                archive_name = str(doc_path.relative_to(FIRMWARE_DIR))
+                archive_name = doc_path.relative_to(FIRMWARE_DIR).as_posix()
                 if archive_name == "README.md":
                     archive_name = "docs/firmware-README.md"
                 archive.write(doc_path, archive_name)
         for tool_path in DEFAULT_TOOLS:
             if tool_path.exists():
-                archive.write(tool_path, str(tool_path.relative_to(FIRMWARE_DIR)))
+                archive.write(tool_path, tool_path.relative_to(FIRMWARE_DIR).as_posix())
 
     print(f"release_package={package_path}")
     print(f"image_sha256={manifest['image']['sha256']}")

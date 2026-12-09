@@ -294,3 +294,9 @@
 "Start frequency: between 1 and 50 kHz." = "Start frequency: between 1 and 50 kHz.";
 "Stop frequency: between 50 and 198 kHz." = "Stop frequency: between 50 and 198 kHz.";
 "The start frequency must be lower than the stop frequency." = "The start frequency must be lower than the stop frequency.";
+
+"Start frequency must be positive and below 198 kHz." = "Start frequency must be positive and below 198 kHz.";
+"Stop frequency must be positive and at most 198 kHz." = "Stop frequency must be positive and at most 198 kHz.";
+"Below 4 kHz, measurements may show more noise and error." = "Below 4 kHz, measurements may show more noise and error.";
+"50 kHz outside sweep" = "50 kHz outside sweep";
+"Phase at 50 kHz and body composition are unavailable for this sweep. You can still export the measured spectrum." = "Phase at 50 kHz and body composition are unavailable for this sweep. You can still export the measured spectrum.";

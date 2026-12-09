@@ -23,6 +23,7 @@ UUIDS = {
     "SWEEP_START_FREQ": "0000c013-0000-1000-8000-00805f9b34fb",
     "SWEEP_STOP_FREQ": "0000c014-0000-1000-8000-00805f9b34fb",
     "SWEEP_POINTS": "0000c015-0000-1000-8000-00805f9b34fb",
+    "SWEEP_SPACING": "0000c016-0000-1000-8000-00805f9b34fb",
     "NUM_REPETITIONS": "0000c017-0000-1000-8000-00805f9b34fb",
     "EXCITATION_AMPLITUDE": "0000c018-0000-1000-8000-00805f9b34fb",
     "IMU_QUATERNION": "0000c201-0000-1000-8000-00805f9b34fb",
@@ -108,6 +109,22 @@ def assert_firmware_sweep_safety() -> None:
         raise AssertionError("Firmware must keep 128-bit service UUIDs out of legacy advertising payloads")
 
 
+def assert_firmware_sweep_spacing() -> None:
+    ble = read(FIRMWARE_BLE)
+    ad5940 = read(REPO_ROOT / "firmware/nrf5340_zephyr/src/ad5940/AD5940Main.c")
+    for service in ("control_svc", "config_svc"):
+        service_body = re.search(rf"BT_GATT_SERVICE_DEFINE\({service},(.*?)\n\);", ble, re.DOTALL)
+        assert service_body and "BT_GATT_CHARACTERISTIC(&sweep_log_uuid.uuid" in service_body[1], service
+    for token in ("out[0] = sweep_config.sweep_log ? 1 : 0;", "sweep_config.sweep_log ="):
+        assert token in ble, token
+    for token in (
+        "config->sweep_log = true;",
+        "cfgSweepLog = active.sweep_log;",
+        "pBIACfg->SweepCfg.SweepLog = cfgSweepLog ? bTRUE : bFALSE;",
+    ):
+        assert token in ad5940, token
+
+
 def assert_firmware_health_check() -> None:
     ble = read(FIRMWARE_BLE)
     ad5940_header = read(REPO_ROOT / "firmware/nrf5340_zephyr/src/ad5940/AD5940Main.h")
@@ -164,6 +181,7 @@ def main() -> None:
     assert_web_contract()
     assert_firmware_commands()
     assert_firmware_sweep_safety()
+    assert_firmware_sweep_spacing()
     assert_firmware_health_check()
     print("firmware_web_protocol_contract_ok=true")
 

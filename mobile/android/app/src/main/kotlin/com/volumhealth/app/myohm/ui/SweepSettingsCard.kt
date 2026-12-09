@@ -49,6 +49,9 @@ fun SweepSettingsCard(vm: MyohmViewModel) {
         problems.forEach { problem ->
             Text(problemText(problem), style = MyohmText.caption.copy(color = MyohmColor.accent))
         }
+        if (draft.isValid && draft.startHz < SweepSettings.DEFAULT.startHz) {
+            Text(L("Below 4 kHz, measurements may show more noise and error."), style = MyohmText.caption)
+        }
         Text(
             if (draft.isValid && draft.repetitions > 1) L("The median of the %s sweeps at each frequency is kept.", draft.repetitions.toString())
             else L("Each frequency is measured once per sweep; with several sweeps the median is kept."),
@@ -72,11 +75,11 @@ fun SweepSettingsCard(vm: MyohmViewModel) {
 private fun problemText(problem: SweepSettings.Problem): String = when (problem) {
     SweepSettings.Problem.POINTS -> L("Points per sweep: between 2 and 100.")
     SweepSettings.Problem.REPETITIONS -> L("Sweeps: between 1 and 10.")
-    SweepSettings.Problem.START -> L("Start frequency: between 1 and 50 kHz.")
-    SweepSettings.Problem.STOP -> L("Stop frequency: between 50 and 198 kHz.")
+    SweepSettings.Problem.START -> L("Start frequency must be positive and below 198 kHz.")
+    SweepSettings.Problem.STOP -> L("Stop frequency must be positive and at most 198 kHz.")
     SweepSettings.Problem.ORDER -> L("The start frequency must be lower than the stop frequency.")
 }
 
-private fun kHzText(hz: Double): String = MyohmFormat.number(hz / 1000, if (hz % 1000 == 0.0) 0 else 1)
+private fun kHzText(hz: Double): String = (hz / 1000).toBigDecimal().stripTrailingZeros().toPlainString()
 
 private fun parseKHz(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.times(1000)

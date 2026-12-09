@@ -40,6 +40,7 @@ extern uint8_t BIAend;
 float cfgRcalVal = 30.0;  /* Myohm schematic RCAL1 is 30 ohms, 0.1%; verify populated value. */
 int32_t cfgNumOfData = DEFAULT_NUM_REPETITIONS * DEFAULT_SWEEP_POINTS;
 bool cfgSweepEn = true;
+static bool cfgSweepLog = true;
 float cfgSweepStart = 4000;
 float cfgSweepStop = 198000;
 uint32_t cfgSweepPoints = DEFAULT_SWEEP_POINTS;
@@ -168,7 +169,7 @@ void AD5940BIAStructInit(void)
   pBIACfg->SweepCfg.SweepStart = cfgSweepStart;
   pBIACfg->SweepCfg.SweepStop = cfgSweepStop;
   pBIACfg->SweepCfg.SweepPoints = cfgSweepPoints;
-  pBIACfg->SweepCfg.SweepLog = bTRUE;
+  pBIACfg->SweepCfg.SweepLog = cfgSweepLog ? bTRUE : bFALSE;
 
   if (first_time) {
     pBIACfg->SweepCfg.SweepIndex = 0;
@@ -182,9 +183,9 @@ static void PrintHeader(void)
   AppBIACfg_Type *pBIACfg;
   AppBIAGetCfg(&pBIACfg);
 
-  printk("\nSweep: %.0f Hz -> %.0f Hz  (%u points, log)\n",
+  printk("\nSweep: %.0f Hz -> %.0f Hz  (%u points, %s)\n",
          (double)cfgSweepStart, (double)cfgSweepStop,
-         (unsigned)cfgSweepPoints);
+         (unsigned)cfgSweepPoints, cfgSweepLog ? "log" : "linear");
   printk("RCAL = %.1f Ohm   RTIA sel = 1 kOhm   Excitation = %.0f mVpp\n",
          (double)cfgRcalVal, (double)(pBIACfg->DacVoltPP *
          (pBIACfg->ExcitBufGain == EXCITBUFGAIN_2 ? 2.0f : 0.25f)));
@@ -233,6 +234,7 @@ void AD5940_GetDefaultSweepConfig(AD5940SweepConfig *config)
 
   config->rcal_ohms = 30.0f;
   config->sweep_enabled = true;
+  config->sweep_log = true;
   config->start_hz = 4000.0f;
   config->stop_hz = 198000.0f;
   config->points = DEFAULT_SWEEP_POINTS;
@@ -283,6 +285,7 @@ int AD5940_RunSweep(const AD5940SweepConfig *config,
 
   cfgRcalVal = active.rcal_ohms;
   cfgSweepEn = active.sweep_enabled;
+  cfgSweepLog = active.sweep_log;
   cfgSweepStart = active.start_hz;
   cfgSweepStop = active.stop_hz;
   cfgSweepPoints = active.points;

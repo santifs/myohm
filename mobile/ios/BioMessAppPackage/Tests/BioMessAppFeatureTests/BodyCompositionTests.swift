@@ -7,6 +7,14 @@ struct BodyCompositionTests {
     // Woman, 34 y, 168 cm, 61.6 kg, R50 580 Ω, Xc50 65 Ω (design example).
     let ana = BodyInputs(heightCm: 168, weightKg: 61.6, ageYears: 34, isMale: false, isAthlete: false, r50: 580, xc50: 65)
 
+    @Test func lowFrequencySweepDoesNotReportAPhaseAt50KHz() {
+        let sweep = SweepAnalysis(points: [
+            SweepPoint(frequencyHz: 275.5, magnitude: 500, phaseAngle: 6),
+            SweepPoint(frequencyHz: 1_850.25, magnitude: 490, phaseAngle: 3)
+        ], repetitions: 1)
+        #expect(sweep.atReference == nil)
+    }
+
     @Test func genevaMatchesHandCalculation() throws {
         let e = try #require(BodyComposition.estimate(ana))
         #expect(e.equation == .geneva)

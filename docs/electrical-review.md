@@ -72,9 +72,7 @@ La [ficha del nPM1304, Supported battery types](https://docs.nordicsemi.com/r/bu
 exige protección de sobretensión, subtensión y sobrecorriente de descarga en el
 pack; en ausencia de NTC, también fusible térmico. La protección térmica interna
 del PMIC mide su propio chip y no acredita la protección térmica de la batería.
-Para una celda sin ficha no están demostradas estas condiciones. La
-inhibición de carga del candidato se mantiene por esa incertidumbre, no porque
-una resistencia fija esté prohibida por Nordic.
+Para una celda sin ficha no están demostradas estas condiciones. El firmware recupera el perfil de carga de BioMess (100 mA y 4,15 V) tras la prueba de carga del prototipo reportada por el diseñador.
 
 Para L3, [Nordic también documenta la consulta sobre una DK con inductor DCCH y alimentación normal](https://devzone.nordicsemi.com/f/nordic-q-a/103725/nrf5340-in-the-nrf7002-dk-is-supplyed-in-normal-mode-but-seems-to-have-a-high-voltage-schematic).
 Su presencia puede proceder de un diseño que admite otras configuraciones; la

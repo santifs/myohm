@@ -445,6 +445,8 @@
     <string name="freq_config_frequency_range">Frequency Range</string>
     <string name="freq_config_start">Start</string>
     <string name="freq_config_stop">Stop</string>
+    <string name="freq_config_low_frequency_warning">Below 4 kHz, measurements may show more noise and error.</string>
+    <string name="freq_config_invalid_range">Enter positive frequencies in ascending order, up to 198 kHz.</string>
     <string name="freq_config_range">Range</string>
     <string name="freq_config_measurement_points">Measurement Points</string>
     <string name="freq_config_measurement_summary">Measurement Summary</string>

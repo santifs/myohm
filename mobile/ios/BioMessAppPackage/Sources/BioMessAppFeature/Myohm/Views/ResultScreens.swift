@@ -401,7 +401,9 @@ struct BodyResultView: View {
                 }
 
                 if let sweep, !sweep.looksLikeTissue { ContactWarning() }
-                if inputs == nil {
+                if sweep != nil && reference == nil {
+                    notice(L("50 kHz outside sweep"), L("Phase at 50 kHz and body composition are unavailable for this sweep. You can still export the measured spectrum."))
+                } else if inputs == nil {
                     missingData
                 } else {
                     PillSegmented(options: [(0, activeEquation?.usesSpectrum == true ? L("Fat · spectrum") : L("Fat · 50 kHz")), (1, L("Water · spectrum"))], selection: $tab)
@@ -429,6 +431,10 @@ struct BodyResultView: View {
                         }
                     }
                     .myohmCard()
+                } else if let sweep {
+                    ShareLink(item: CSVExport.file(for: measurement, sweep: sweep)) {
+                        Label(L("Export"), systemImage: "square.and.arrow.up")
+                    }
                 }
 
                 Text(L("Estimate for monitoring, education or research. Not a diagnosis."))

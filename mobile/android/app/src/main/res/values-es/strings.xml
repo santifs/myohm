@@ -437,6 +437,8 @@
     <string name="freq_config_frequency_range">Rango de Frecuencia</string>
     <string name="freq_config_start">Inicio</string>
     <string name="freq_config_stop">Fin</string>
+    <string name="freq_config_low_frequency_warning">Por debajo de 4 kHz puede haber más ruido y error de medida.</string>
+    <string name="freq_config_invalid_range">Introduce frecuencias positivas en orden ascendente, hasta 198 kHz.</string>
     <string name="freq_config_range">Rango</string>
     <string name="freq_config_measurement_points">Puntos de Medición</string>
     <string name="freq_config_measurement_summary">Resumen de Medición</string>

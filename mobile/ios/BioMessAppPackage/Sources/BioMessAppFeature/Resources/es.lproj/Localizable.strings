@@ -294,3 +294,9 @@
 "Start frequency: between 1 and 50 kHz." = "Frecuencia inicial: entre 1 y 50 kHz.";
 "Stop frequency: between 50 and 198 kHz." = "Frecuencia final: entre 50 y 198 kHz.";
 "The start frequency must be lower than the stop frequency." = "La frecuencia inicial debe ser menor que la final.";
+
+"Start frequency must be positive and below 198 kHz." = "La frecuencia inicial debe ser positiva e inferior a 198 kHz.";
+"Stop frequency must be positive and at most 198 kHz." = "La frecuencia final debe ser positiva y de 198 kHz como máximo.";
+"Below 4 kHz, measurements may show more noise and error." = "Por debajo de 4 kHz puede haber más ruido y error de medida.";
+"50 kHz outside sweep" = "50 kHz fuera del barrido";
+"Phase at 50 kHz and body composition are unavailable for this sweep. You can still export the measured spectrum." = "Este barrido no permite calcular la fase a 50 kHz ni la composición corporal. Puedes exportar el espectro medido.";

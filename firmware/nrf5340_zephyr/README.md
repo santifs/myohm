@@ -17,4 +17,4 @@ The USB-C connector is power-only. Programming requires a compatible SWD/J-Link 
 
 ## Hardware notes
 
-Check the [hardware validation status](../../docs/hardware-audit.md) before fabrication or use. Automatic charging is disabled in this firmware. See the [BLE reference](docs/ble-protocol.md) for sweep settings, experimental contact checks and device discovery.
+Check the [hardware validation status](../../docs/hardware-audit.md) before fabrication or use. The Nordic nPM1304 enables USB-C charging at 100 mA with a termination voltage of 4.15 V. Use a pack rated for these settings, with overvoltage, undervoltage and discharge overcurrent protection and a thermal fuse for this board without a cell NTC. See the [BLE reference](docs/ble-protocol.md) for sweep settings, experimental contact checks and device discovery.

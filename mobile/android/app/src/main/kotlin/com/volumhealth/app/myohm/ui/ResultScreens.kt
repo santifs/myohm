@@ -358,7 +358,9 @@ private fun BodyResultScreen(
         } else null)
 
         if (sweep != null && !sweep.looksLikeTissue) ContactWarning()
-        if (inputs == null) {
+        if (sweep != null && reference == null) {
+            Notice(L("50 kHz outside sweep"), L("Phase at 50 kHz and body composition are unavailable for this sweep. You can still export the measured spectrum."))
+        } else if (inputs == null) {
             CardColumn(spacing = 8.dp) {
                 Text(L("Missing data"), style = MyohmText.headline)
                 val missing = MeasurementValue.missingFields(record, person).joinToString(", ")
@@ -403,9 +405,10 @@ private fun BodyResultScreen(
             }
         }
 
-        if (reference != null) {
+        if (sweep != null) {
             Row(Modifier.myohmCard(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (reference == null) Spacer(Modifier.weight(1f))
+                else Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(L("Phase angle at 50 kHz"), style = MyohmText.micro)
                     Text(MyohmFormat.degrees(reference.phaseAngle), style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = MyohmColor.ink))
                     Text("R " + MyohmFormat.ohms(reference.resistance) + " · Xc " + MyohmFormat.ohms(reference.reactance), style = MyohmText.small)

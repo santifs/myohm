@@ -198,18 +198,7 @@ void board_power_init(void)
 	}
 
 	if (device_is_ready(charger)) {
-		/* Research candidate: explicitly clear a retained charging state.
-         * R7 is a fixed resistor, not a battery temperature sensor.
-         * This does not protect the interval before firmware initialization.
-         */
-        const struct sensor_value charge_disabled = { .val1 = 0, .val2 = 0 };
-        ret = sensor_attr_set(charger, SENSOR_CHAN_GAUGE_DESIRED_CHARGING_CURRENT,
-                              SENSOR_ATTR_CONFIGURATION, &charge_disabled);
-        if (ret < 0) {
-            LOG_ERR("Could not inhibit charging; disconnect battery/USB: %d", ret);
-        } else {
-            LOG_INF("Battery charging inhibited pending cell/NTC qualification");
-        }
+		LOG_INF("nPM1304 charger ready");
 		ret = board_power_refresh_vbus_state();
 		if (ret < 0) {
 			LOG_WRN("Could not read initial USB VBUS state: %d", ret);

@@ -248,7 +248,8 @@ def verify_package(package: Path, require_report: bool, require_summary_json: bo
         ble_summary = load_json_entry(archive, "ble-contract-summary.json")
         if ble_summary.get("ok") is not True:
             raise SystemExit("ble-contract-summary.json must have ok=true")
-        if ble_summary.get("uuid_count") != 16 or ble_summary.get("command_count") != 12:
+        # Older Myohm packages predate the restoration of the sweep spacing UUID.
+        if ble_summary.get("uuid_count") not in (16, 17) or ble_summary.get("command_count") != 12:
             raise SystemExit("ble-contract-summary.json has unexpected UUID/command counts")
 
         docs = manifest.get("docs")

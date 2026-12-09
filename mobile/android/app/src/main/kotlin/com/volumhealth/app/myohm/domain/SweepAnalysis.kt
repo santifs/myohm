@@ -34,7 +34,13 @@ class SweepAnalysis(points: List<SweepPoint>, val repetitions: Int) {
         }
 
     /** Value at 50 kHz by linear interpolation on a log-frequency axis. */
-    val atReference: SweepPoint? get() = interpolated(REFERENCE_FREQUENCY_HZ)
+    val atReference: SweepPoint?
+        get() {
+            val first = points.firstOrNull() ?: return null
+            val last = points.last()
+            if (REFERENCE_FREQUENCY_HZ !in first.frequencyHz..last.frequencyHz) return null
+            return interpolated(REFERENCE_FREQUENCY_HZ)
+        }
 
     fun interpolated(frequency: Double): SweepPoint? {
         if (points.isEmpty()) return null

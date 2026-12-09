@@ -69,10 +69,12 @@ export const DEFAULT_CONFIG: Readonly<SweepConfig> = Object.freeze({
 });
 
 export function validateConfig(config: SweepConfig): void {
-  if (!Number.isFinite(config.startHz) || config.startHz <= 0) {
+  const start = Math.fround(config.startHz);
+  const end = Math.fround(config.endHz);
+  if (!Number.isFinite(start) || start <= 0) {
     throw new RangeError("startHz must be a positive finite number");
   }
-  if (!Number.isFinite(config.endHz) || config.endHz <= config.startHz) {
+  if (!Number.isFinite(end) || end <= start) {
     throw new RangeError("endHz must be a finite number greater than startHz");
   }
   if (

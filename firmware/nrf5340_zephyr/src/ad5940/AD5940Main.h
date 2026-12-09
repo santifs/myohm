@@ -44,6 +44,7 @@ typedef struct {
 typedef struct {
     float rcal_ohms;
     bool sweep_enabled;
+    bool sweep_log;
     float start_hz;
     float stop_hz;
     uint32_t points;

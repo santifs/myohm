@@ -208,6 +208,21 @@ describe("BioMessClient", () => {
     expect(harness.chars.enable.writeValueWithResponse).not.toHaveBeenCalled();
   });
 
+  it("writes and measures a custom range entirely below 4 kHz", async () => {
+    const config = { startHz: 275.5, endHz: 1_850.25, points: 2, repetitions: 1 };
+    const harness = makeHarness([[config.startHz, 10, 0], [config.endHz, 20, -1]]);
+    harness.chars.start.onWrite = (bytes) => { harness.chars.start.read = bytes; };
+    harness.chars.stop.onWrite = (bytes) => { harness.chars.stop.read = bytes; };
+    harness.chars.points.read = u32(config.points);
+    harness.chars.command.onWrite = (command) => {
+      if (command[0] === 0x01) queueMicrotask(() => harness.chars.command.notify(harness.stream));
+    };
+
+    const result = await (await connectedClient(harness)).measure(config);
+    expect(result.config).toEqual(config);
+    expect(result.points.map((point) => point.frequency)).toEqual([275.5, 1_850.25]);
+  });
+
   it("reassembles a point stream split at every possible byte offset", async () => {
     for (let offset = 1; offset < 36; offset += 1) {
       const harness = makeHarness();

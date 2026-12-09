@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bolt
@@ -29,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -38,12 +40,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -112,7 +118,8 @@ fun FrequencyConfigurationScreen(
                     stopFrequency = uiState.stopFrequency,
                     onStartChanged = viewModel::setStartFrequency,
                     onStopChanged = viewModel::setStopFrequency,
-                    rangeSummary = uiState.rangeDescription
+                    rangeSummary = uiState.rangeDescription,
+                    validRange = uiState.validRange
                 )
             }
             item {
@@ -127,6 +134,7 @@ fun FrequencyConfigurationScreen(
             item {
                 ApplySection(
                     isApplying = uiState.isApplying,
+                    validRange = uiState.validRange,
                     isConnected = connectionState is ConnectionState.Connected,
                     status = uiState.statusMessage,
                     onApply = viewModel::applyConfiguration
@@ -307,7 +315,8 @@ private fun FrequencyCard(
     stopFrequency: Float,
     onStartChanged: (Float) -> Unit,
     onStopChanged: (Float) -> Unit,
-    rangeSummary: String
+    rangeSummary: String,
+    validRange: Boolean
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -316,20 +325,13 @@ private fun FrequencyCard(
     ) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(text = stringResource(R.string.freq_config_frequency_range), style = MaterialTheme.typography.titleMedium)
-            FrequencySlider(
-                label = stringResource(R.string.freq_config_start),
-                value = startFrequency,
-                valueRange = MIN_START_FREQ..MAX_START_FREQ,
-                color = VolumColors.SystemTeal,
-                onValueChange = onStartChanged
-            )
-            FrequencySlider(
-                label = stringResource(R.string.freq_config_stop),
-                value = stopFrequency,
-                valueRange = MIN_STOP_FREQ..MAX_STOP_FREQ,
-                color = VolumColors.SystemIndigo,
-                onValueChange = onStopChanged
-            )
+            FrequencyInput(stringResource(R.string.freq_config_start), startFrequency, onStartChanged)
+            FrequencyInput(stringResource(R.string.freq_config_stop), stopFrequency, onStopChanged)
+            if (!validRange) {
+                Text(stringResource(R.string.freq_config_invalid_range), color = MaterialTheme.colorScheme.error)
+            } else if (startFrequency < 4_000f) {
+                Text(stringResource(R.string.freq_config_low_frequency_warning), style = MaterialTheme.typography.bodySmall)
+            }
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
@@ -349,29 +351,25 @@ private fun FrequencyCard(
 }
 
 @Composable
-private fun FrequencySlider(
-    label: String,
-    value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
-    color: Color,
-    onValueChange: (Float) -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text(text = label, style = MaterialTheme.typography.labelLarge)
-            Text(text = formatFrequency(value), fontWeight = FontWeight.SemiBold, color = color)
-        }
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            colors = SliderDefaults.colors(activeTrackColor = color, thumbColor = color)
-        )
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text(text = formatFrequency(valueRange.start), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(text = formatFrequency(valueRange.endInclusive), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun FrequencyInput(label: String, value: Float, onValueChange: (Float) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(value.toString()) }
+    LaunchedEffect(value) {
+        if (value.isFinite() && text.trim().replace(',', '.').toFloatOrNull() != value) {
+            text = value.toString()
         }
     }
+    OutlinedTextField(
+        value = text,
+        onValueChange = { input ->
+            text = input
+            onValueChange(input.trim().replace(',', '.').toFloatOrNull() ?: Float.NaN)
+        },
+        label = { Text(label) },
+        suffix = { Text("Hz") },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable
@@ -442,6 +440,7 @@ private fun SummaryRow(label: String, value: String) {
 @Composable
 private fun ApplySection(
     isApplying: Boolean,
+    validRange: Boolean,
     isConnected: Boolean,
     status: String?,
     onApply: () -> Unit
@@ -449,7 +448,7 @@ private fun ApplySection(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Button(
             onClick = onApply,
-            enabled = isConnected && !isApplying,
+            enabled = isConnected && validRange && !isApplying,
             modifier = Modifier.fillMaxWidth()
         ) {
             if (isApplying) {
@@ -471,13 +470,5 @@ private fun ApplySection(
                 Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-    }
-}
-
-private fun formatFrequency(value: Float): String {
-    return if (value >= 1_000f) {
-        String.format("%.0f kHz", value / 1_000f)
-    } else {
-        "${value.roundToInt()} Hz"
     }
 }

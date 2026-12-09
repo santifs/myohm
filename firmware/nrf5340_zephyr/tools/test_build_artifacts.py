@@ -69,8 +69,8 @@ def main() -> None:
     assert_contains(app_dts, "zephyr,bt-hci = &bt_hci_ipc0")
     assert_regex(app_dts, r"pmic@6b\s*\{[^}]*compatible = \"nordic,npm1304\"", "nPM1304 PMIC node")
     assert_regex(app_dts, r"spi@b000\s*\{[^}]*status = \"okay\"", "SPI2 enabled")
-    assert_contains(runners, "board_dir: " + str(FIRMWARE_DIR / "boards/biomess/biomess_nrf5340"))
-    assert_contains(runners, "hex_file: " + str(merged_hex))
+    assert_contains(runners, "board_dir: " + (FIRMWARE_DIR / "boards/biomess/biomess_nrf5340").as_posix())
+    assert_contains(runners, "hex_file: " + merged_hex.resolve().as_posix())
     assert_contains(domains, "name: nrf5340_zephyr")
     assert_contains(domains, "name: hci_ipc")
 

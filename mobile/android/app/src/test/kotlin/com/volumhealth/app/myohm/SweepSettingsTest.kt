@@ -17,11 +17,12 @@ class SweepSettingsTest {
     }
 
     @Test
-    fun rejectsValuesTheFirmwareOrTheAnalysisCannotUse() {
+    fun rejectsInvalidSweepValues() {
         assertEquals(listOf(Problem.POINTS), SweepSettings.DEFAULT.copy(points = 101).problems)
         assertEquals(listOf(Problem.REPETITIONS), SweepSettings.DEFAULT.copy(repetitions = 0).problems)
-        assertEquals(listOf(Problem.START), SweepSettings.DEFAULT.copy(startHz = 60_000.0).problems.take(1))
+        assertEquals(listOf(Problem.START), SweepSettings.DEFAULT.copy(startHz = 0.0).problems)
         assertEquals(listOf(Problem.STOP), SweepSettings.DEFAULT.copy(stopHz = 200_000.0).problems)
-        assertTrue(SweepSettings.DEFAULT.copy(startHz = 1_000.0, stopHz = 50_000.0, points = 2, repetitions = 10).isValid)
+        assertTrue(SweepSettings.DEFAULT.copy(startHz = 275.5, stopHz = 1_850.25).isValid)
+        assertTrue(SweepSettings.DEFAULT.copy(startHz = 60_000.0).isValid)
     }
 }

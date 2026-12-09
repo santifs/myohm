@@ -38,6 +38,7 @@ LOG_MODULE_REGISTER(ble_service, LOG_LEVEL_INF);
 #define UUID_SWEEP_START     UUID16_BASE(0x0000c013)
 #define UUID_SWEEP_STOP      UUID16_BASE(0x0000c014)
 #define UUID_SWEEP_POINTS    UUID16_BASE(0x0000c015)
+#define UUID_SWEEP_LOG       UUID16_BASE(0x0000c016)
 #define UUID_NUM_REPS        UUID16_BASE(0x0000c017)
 #define UUID_EXCITATION      UUID16_BASE(0x0000c018)
 #define UUID_IMU_QUAT        UUID16_BASE(0x0000c201)
@@ -118,6 +119,7 @@ static const struct bt_uuid_128 sweep_stop_uuid = BT_UUID_INIT_128(UUID_SWEEP_ST
 static const struct bt_uuid_128 sweep_points_uuid = BT_UUID_INIT_128(UUID_SWEEP_POINTS);
 static const struct bt_uuid_128 num_reps_uuid = BT_UUID_INIT_128(UUID_NUM_REPS);
 static const struct bt_uuid_128 excitation_uuid = BT_UUID_INIT_128(UUID_EXCITATION);
+static const struct bt_uuid_128 sweep_log_uuid = BT_UUID_INIT_128(UUID_SWEEP_LOG);
 static const struct bt_uuid_128 imu_quat_uuid = BT_UUID_INIT_128(UUID_IMU_QUAT);
 static const struct bt_uuid_128 battery_level_uuid = BT_UUID_INIT_128(UUID_BATTERY_LEVEL);
 static const struct bt_uuid_128 imu_q_variance_uuid = BT_UUID_INIT_128(UUID_IMU_Q_VARIANCE);
@@ -211,6 +213,10 @@ static ssize_t read_config(struct bt_conn *conn, const struct bt_gatt_attr *attr
 		sys_put_le16(sweep_config.excitation_mvpp, out);
 		size = 2;
 		break;
+	case 7:
+		out[0] = sweep_config.sweep_log ? 1 : 0;
+		size = 1;
+		break;
 	default:
 		k_mutex_unlock(&config_lock);
 		return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
@@ -276,6 +282,12 @@ static ssize_t write_config(struct bt_conn *conn, const struct bt_gatt_attr *att
 		}
 		sweep_config.excitation_mvpp = CLAMP(sys_get_le16(buf), AD5940_EXCITATION_MVPP_MIN,
 						     AD5940_EXCITATION_MVPP_MAX);
+		break;
+	case 7:
+		if (len != sizeof(uint8_t) || *(const uint8_t *)buf > 1) {
+			goto invalid_len;
+		}
+		sweep_config.sweep_log = *(const uint8_t *)buf != 0;
 		break;
 	default:
 		k_mutex_unlock(&config_lock);
@@ -359,9 +371,10 @@ BT_GATT_SERVICE_DEFINE(control_svc,
 			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_config, write_config, UINT_TO_POINTER(4)),
 	BT_GATT_CHARACTERISTIC(&num_reps_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE,
 			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_config, write_config, UINT_TO_POINTER(5)),
-	/* Optional, appended last so earlier attributes keep their order. */
 	BT_GATT_CHARACTERISTIC(&excitation_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE,
-			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_config, write_config, UINT_TO_POINTER(6))
+			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_config, write_config, UINT_TO_POINTER(6)),
+	BT_GATT_CHARACTERISTIC(&sweep_log_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE,
+			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_config, write_config, UINT_TO_POINTER(7))
 );
 
 BT_GATT_SERVICE_DEFINE(config_svc,
@@ -378,9 +391,10 @@ BT_GATT_SERVICE_DEFINE(config_svc,
 			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_config, write_config, UINT_TO_POINTER(4)),
 	BT_GATT_CHARACTERISTIC(&num_reps_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE,
 			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_config, write_config, UINT_TO_POINTER(5)),
-	/* Optional, appended last so earlier attributes keep their order. */
 	BT_GATT_CHARACTERISTIC(&excitation_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE,
-			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_config, write_config, UINT_TO_POINTER(6))
+			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_config, write_config, UINT_TO_POINTER(6)),
+	BT_GATT_CHARACTERISTIC(&sweep_log_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE,
+			       BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_config, write_config, UINT_TO_POINTER(7))
 );
 
 BT_GATT_SERVICE_DEFINE(data_svc,

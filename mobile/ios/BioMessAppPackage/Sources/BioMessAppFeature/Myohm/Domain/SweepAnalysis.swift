@@ -52,7 +52,11 @@ public struct SweepAnalysis: Sendable, Equatable {
     }
 
     /// Value at 50 kHz by linear interpolation on a log-frequency axis.
-    public var atReference: SweepPoint? { interpolated(at: Self.referenceFrequencyHz) }
+    public var atReference: SweepPoint? {
+        guard let first = points.first, let last = points.last,
+              (first.frequencyHz...last.frequencyHz).contains(Self.referenceFrequencyHz) else { return nil }
+        return interpolated(at: Self.referenceFrequencyHz)
+    }
 
     public func interpolated(at frequency: Double) -> SweepPoint? {
         guard let lower = points.last(where: { $0.frequencyHz <= frequency }) else { return points.first }

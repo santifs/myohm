@@ -1,8 +1,7 @@
 import Foundation
 
 /// Sweep used for every measurement with a person. The firmware accepts 2–100 points,
-/// 1–10 repetitions and a stop frequency up to 198 kHz. The range must include 50 kHz,
-/// because the phase angle and the whole-body equations are read there.
+/// 1–10 repetitions and positive, ordered frequencies up to 198 kHz.
 public struct SweepSettings: Equatable, Sendable {
     public var points: Int
     public var repetitions: Int
@@ -14,8 +13,7 @@ public struct SweepSettings: Equatable, Sendable {
     public static let `default` = SweepSettings(points: 48, repetitions: 3, startHz: 4_000, stopHz: 198_000)
     public static let pointsRange = 2...100
     public static let repetitionsRange = 1...10
-    public static let startRange = 1_000.0...50_000.0
-    public static let stopRange = 50_000.0...198_000.0
+    public static let maxHz = 198_000.0
 
     public init(points: Int, repetitions: Int, startHz: Double, stopHz: Double) {
         self.points = points
@@ -28,9 +26,9 @@ public struct SweepSettings: Equatable, Sendable {
         var list: [Problem] = []
         if !Self.pointsRange.contains(points) { list.append(.points) }
         if !Self.repetitionsRange.contains(repetitions) { list.append(.repetitions) }
-        if !Self.startRange.contains(startHz) { list.append(.start) }
-        if !Self.stopRange.contains(stopHz) { list.append(.stop) }
-        if startHz >= stopHz { list.append(.order) }
+        if !startHz.isFinite || Float(startHz) <= 0 || startHz >= Self.maxHz { list.append(.start) }
+        if !stopHz.isFinite || Float(stopHz) <= 0 || stopHz > Self.maxHz { list.append(.stop) }
+        if Float(startHz) >= Float(stopHz) { list.append(.order) }
         return list
     }
 

@@ -234,7 +234,8 @@
 			vbus-limit-microamp = <500000>;
 			thermistor-ohms = <10000>;
 			thermistor-beta = <3380>;
-			/* Charge enable withheld: R7 is fixed, cell has no verified NTC. */
+			/* R7 is fixed. Use a pack with independent thermal protection. */
+			charging-enable;
 		};
 	};
 };

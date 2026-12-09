@@ -15,15 +15,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal const val MIN_START_FREQ = 1_000f
-internal const val MAX_START_FREQ = 50_000f
-internal const val MIN_STOP_FREQ = 50_000f
 internal const val MAX_STOP_FREQ = BioMessBleManager.MAX_SWEEP_FREQUENCY_HZ
 internal const val MIN_POINT_COUNT = 16
 internal const val MAX_POINT_COUNT = 100
 internal const val MIN_REPETITIONS = 1
 internal const val MAX_REPETITIONS = 10
-private const val MIN_GAP_HZ = 1_000f
 
 @HiltViewModel
 class FrequencyConfigurationViewModel @Inject constructor(
@@ -62,17 +58,13 @@ class FrequencyConfigurationViewModel @Inject constructor(
 
     fun setStartFrequency(value: Float) {
         _uiState.update { state ->
-            val upperBound = (state.stopFrequency - MIN_GAP_HZ).coerceAtLeast(MIN_START_FREQ)
-            val clamped = value.coerceIn(MIN_START_FREQ, upperBound)
-            state.copy(startFrequency = clamped, statusMessage = null).withPreset()
+            state.copy(startFrequency = value, statusMessage = null).withPreset()
         }
     }
 
     fun setStopFrequency(value: Float) {
         _uiState.update { state ->
-            val lowerBound = (state.startFrequency + MIN_GAP_HZ).coerceAtMost(MAX_STOP_FREQ)
-            val clamped = value.coerceIn(lowerBound, MAX_STOP_FREQ)
-            state.copy(stopFrequency = clamped, statusMessage = null).withPreset()
+            state.copy(stopFrequency = value, statusMessage = null).withPreset()
         }
     }
 
@@ -105,7 +97,7 @@ class FrequencyConfigurationViewModel @Inject constructor(
 
     fun applyConfiguration() {
         val current = _uiState.value
-        if (current.isApplying) return
+        if (current.isApplying || !current.validRange) return
         viewModelScope.launch {
             _uiState.update { it.copy(isApplying = true, statusMessage = "Applying configuration…") }
             runCatching {
@@ -169,8 +161,12 @@ data class FrequencyConfigurationUiState(
             else -> "Best signal-to-noise ratio"
         }
 
+    val validRange: Boolean
+        get() = startFrequency.isFinite() && startFrequency > 0f &&
+            stopFrequency > startFrequency && stopFrequency <= MAX_STOP_FREQ
+
     val rangeDescription: String
-        get() = "${formatFrequency(startFrequency)} → ${formatFrequency(stopFrequency)}"
+        get() = if (validRange) "${formatFrequency(startFrequency)} → ${formatFrequency(stopFrequency)}" else "—"
 
     private fun formatFrequency(value: Float): String {
         return if (value >= 1_000f) String.format("%.1f kHz", value / 1_000f) else "${value.roundToInt()} Hz"

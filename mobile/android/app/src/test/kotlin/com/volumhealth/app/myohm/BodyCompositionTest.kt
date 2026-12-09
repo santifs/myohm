@@ -31,6 +31,11 @@ class BodyCompositionTest {
     // Woman, 34 y, 168 cm, 61.6 kg, R50 580 Ω, Xc50 65 Ω (design example).
     private val ana = BodyInputs(168.0, 61.6, 34.0, isMale = false, isAthlete = false, r50 = 580.0, xc50 = 65.0)
 
+    @Test fun lowFrequencySweepDoesNotReportAPhaseAt50KHz() {
+        val sweep = SweepAnalysis(listOf(SweepPoint(275.5, 500.0, 6.0), SweepPoint(1_850.25, 490.0, 3.0)), 1)
+        assertNull(sweep.atReference)
+    }
+
     @Test fun genevaMatchesHandCalculation() {
         val e = BodyComposition.estimate(ana)!!
         assertEquals(BodyEquation.GENEVA, e.equation)

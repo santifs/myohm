@@ -92,6 +92,21 @@ def assert_code_uses_devicetree_nodes() -> None:
             raise AssertionError(f"Board power battery reading must preserve BLE-safe PMIC payload contract: {token}")
 
 
+def assert_board_charging() -> None:
+    cpuapp = read(BIOMESS_CPUAPP_DTS)
+    charger = re.search(r"npm1304_charger:\s+charger\s*\{([^}]*)\}", cpuapp)
+    assert charger is not None, "Missing nPM1304 charger node"
+    for property_pattern in (
+        r"\bcharging-enable\s*;",
+        r"\bcurrent-microamp\s*=\s*<100000>\s*;",
+        r"\bterm-microvolt\s*=\s*<4150000>\s*;",
+    ):
+        assert re.search(property_pattern, charger[1]), f"Unexpected charger configuration: {property_pattern}"
+    assert "SENSOR_CHAN_GAUGE_DESIRED_CHARGING_CURRENT" not in read(BOARD_POWER), (
+        "Board startup must leave charge enable to the nPM1304 devicetree configuration"
+    )
+
+
 def assert_docs_match_pinout() -> None:
     doc = read(HARDWARE_DOC)
     for token in EXPECTED_DOC_TOKENS:
@@ -164,6 +179,7 @@ def main() -> None:
     assert_overlay(CPUAPP_OVERLAY)
     assert_overlay(CPUAPP_NS_OVERLAY)
     assert_biomess_board_target()
+    assert_board_charging()
     assert_code_uses_devicetree_nodes()
     assert_docs_match_pinout()
     print("hardware_contract_ok=true")
