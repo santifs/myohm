@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_CONFIG,
+  MUSCLE_OPTIONS,
   exportCsv,
   exportJson,
   exportFilteredJson,
   filterPoints,
+  formatSiteSummary,
   loadHistory,
+  normalizeSite,
+  phaseAngleAtFrequency,
   saveHistory,
   simulateMeasurement,
   summarize,
@@ -95,28 +99,126 @@ describe("core measurement model", () => {
     });
   });
 
-  it("neutralizes spreadsheet formulas in device identifiers without changing raw JSON or numeric phase", () => {
+  it("neutralizes spreadsheet formulas in device and site identifiers without changing raw JSON or numeric phase", () => {
     const run = simulateMeasurement({ ...DEFAULT_CONFIG, points: 2, repetitions: 1 }, "rc");
     for (const serial of ["=1+1", "+1+1", "-1+1", "@SUM(1)", "  =1+1", "\t=1+1"]) {
       const record = { ...run, serial };
       expect(exportCsv(record)).toContain(`,'${serial},`);
       expect(JSON.parse(exportJson(record)).serial).toBe(serial);
     }
+    const withFormulaSite = {
+      ...run,
+      site: { subjectCode: "=CMD", sessionId: "+pre-1", muscle: "adductors" as const },
+    };
+    expect(exportCsv(withFormulaSite)).toContain(",'=CMD,adductors,,,'+pre-1,");
+    expect(JSON.parse(exportJson(withFormulaSite)).site.subjectCode).toBe("=CMD");
     expect(exportCsv({ ...run, serial: "board-01" })).toContain(",board-01,");
     expect(exportCsv(run)).toContain(`,${run.points[0].phase},`);
   });
 
-  it("exports portable CSV and lossless JSON", () => {
+  it("exports portable CSV with appended site columns and lossless JSON", () => {
     const run = simulateMeasurement(
       { startHz: 10, endHz: 100, points: 2, repetitions: 1 },
       "resistor",
     );
     expect(exportCsv(run)).toMatch(
-      /^run_id,started_at,source,simulation_pattern,serial,frequency_hz,magnitude_ohm,phase_deg,resistance_ohm,reactance_ohm,repetition,index,valid\n/,
+      /^run_id,started_at,source,simulation_pattern,serial,frequency_hz,magnitude_ohm,phase_deg,resistance_ohm,reactance_ohm,repetition,index,valid,subject_code,muscle,side,electrode_spacing_mm,session_id,session_type,attempt,hours_since_exercise,site_condition\n/,
     );
     expect(exportCsv(run)).toContain(",simulation,resistor,,");
     expect(exportCsv(run).trim().split("\n")).toHaveLength(3);
     expect(JSON.parse(exportJson(run))).toEqual(run);
+
+    const tagged = {
+      ...run,
+      site: {
+        subjectCode: "S07",
+        muscle: "biceps_femoris" as const,
+        side: "right" as const,
+        electrodeSpacingMm: 100,
+        sessionId: "m1-48h",
+        sessionType: "post_match" as const,
+        attempt: 1,
+        hoursSinceExercise: 48,
+        siteCondition: "soreness" as const,
+      },
+    };
+    expect(exportCsv(tagged)).toContain(",S07,biceps_femoris,right,100,m1-48h,post_match,1,48,soreness\n");
+    expect(JSON.parse(exportJson(tagged)).site).toEqual(tagged.site);
+  });
+
+  it("includes adductors, biceps femoris and semitendinosus in the muscle catalog", () => {
+    const ids = MUSCLE_OPTIONS.map((m) => m.id);
+    expect(ids).toContain("adductors");
+    expect(ids).toContain("biceps_femoris");
+    expect(ids).toContain("semitendinosus");
+  });
+
+  it("normalizes and formats optional measurement site metadata", () => {
+    expect(normalizeSite(undefined)).toBeUndefined();
+    expect(normalizeSite({ subjectCode: "   ", attempt: 0, hoursSinceExercise: -1 })).toBeUndefined();
+    const cleaned = normalizeSite({
+      subjectCode: " S04 ",
+      muscle: "semitendinosus",
+      side: "left",
+      electrodeSpacingMm: 100,
+      sessionId: " pre-2 ",
+      sessionType: "baseline",
+      attempt: 2,
+      hoursSinceExercise: 48,
+      siteCondition: "contusion",
+    });
+    expect(cleaned).toEqual({
+      subjectCode: "S04",
+      muscle: "semitendinosus",
+      side: "left",
+      electrodeSpacingMm: 100,
+      sessionId: "pre-2",
+      sessionType: "baseline",
+      attempt: 2,
+      hoursSinceExercise: 48,
+      siteCondition: "contusion",
+    });
+    expect(formatSiteSummary(cleaned)).toBe(
+      "S04 · Semitendinoso · Izq. · 100 mm · pre-2 · Basal · #2 · 48 h · Contusión / golpe",
+    );
+  });
+
+  it("estimates positive 50 kHz phase angle by exact match or log-frequency interpolation", () => {
+    const rcRun = simulateMeasurement(DEFAULT_CONFIG, "rc");
+    const interp = phaseAngleAtFrequency(rcRun.points, 50_000);
+    expect(interp).not.toBeNull();
+    expect(interp!.interpolated).toBe(true);
+    // Analytical RC model at 50 kHz: Rs=100, Rp=400, C=10 nF
+    const wRc = 2 * Math.PI * 50_000 * 400 * 10e-9;
+    const expectedR = 100 + 400 / (1 + wRc ** 2);
+    const expectedXc = (400 * wRc) / (1 + wRc ** 2);
+    const expectedPha = (Math.atan2(expectedXc, expectedR) * 180) / Math.PI;
+    expect(interp!.phaseAngleDeg).toBeCloseTo(expectedPha, 1);
+    expect(interp!.resistance).toBeCloseTo(expectedR, 0);
+
+    const exactPoint: MeasurementPoint = {
+      frequency: 50_000,
+      magnitude: 100,
+      phase: -7.5,
+      resistance: 100 * Math.cos((-7.5 * Math.PI) / 180),
+      reactance: 100 * Math.sin((-7.5 * Math.PI) / 180),
+      repetition: 0,
+      index: 0,
+      valid: true,
+    };
+    const exact = phaseAngleAtFrequency([exactPoint], 50_000);
+    expect(exact).not.toBeNull();
+    expect(exact!.interpolated).toBe(false);
+    expect(exact!.phaseAngleDeg).toBeCloseTo(7.5, 5);
+
+    const resistorRun = simulateMeasurement(DEFAULT_CONFIG, "resistor");
+    expect(phaseAngleAtFrequency(resistorRun.points, 50_000)!.phaseAngleDeg).toBeCloseTo(0, 6);
+
+    const lowRange = simulateMeasurement(
+      { startHz: 4_000, endHz: 20_000, points: 5, repetitions: 1 },
+      "rc",
+    );
+    expect(phaseAngleAtFrequency(lowRange.points, 50_000)).toBeNull();
   });
 
   it("builds one statistical row per frequency and filters raw rows", () => {
@@ -132,14 +234,15 @@ describe("core measurement model", () => {
     expect(JSON.parse(exportFilteredJson(run, filtered)).points).toEqual(filtered);
   });
 
-  it("loads only versioned history and treats quota errors as recoverable", () => {
-    const run = simulateMeasurement({ startHz: 10, endHz: 100, points: 2, repetitions: 1 }, "rc");
+  it("loads versioned history with or without site metadata and treats quota errors as recoverable", () => {
+    const legacyRun = simulateMeasurement({ startHz: 10, endHz: 100, points: 2, repetitions: 1 }, "rc");
+    const taggedRun = { ...legacyRun, id: "tagged-1", site: { subjectCode: "S01", muscle: "adductors" as const } };
     let stored = "";
     const storage = { getItem: () => stored || null, setItem: (_key: string, value: string) => { stored = value; } };
-    expect(saveHistory(storage, [run])).toBe(true);
-    expect(loadHistory(storage)).toEqual([run]);
-    stored = JSON.stringify({ version: 999, runs: [run] });
+    expect(saveHistory(storage, [legacyRun, taggedRun])).toBe(true);
+    expect(loadHistory(storage)).toEqual([legacyRun, taggedRun]);
+    stored = JSON.stringify({ version: 999, runs: [legacyRun] });
     expect(loadHistory(storage)).toEqual([]);
-    expect(saveHistory({ setItem: () => { throw new DOMException("full", "QuotaExceededError"); } }, [run])).toBe(false);
+    expect(saveHistory({ setItem: () => { throw new DOMException("full", "QuotaExceededError"); } }, [legacyRun])).toBe(false);
   });
 });
