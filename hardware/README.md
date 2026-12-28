@@ -6,6 +6,8 @@ Open `mainboard/AllInOne.kicad_pro` in KiCad 10.0.3 with the standard KiCad libr
 
 Firmware target: `biomess_nrf5340/nrf5340/cpuapp`. [Pinout](../firmware/nrf5340_zephyr/docs/hardware-v2.md), [audit](../docs/hardware-audit.md).
 
+The [3D-printable case](case/README.md) fits the current mainboard. It has been checked in CAD only.
+
 Use the BOM as a design reference. Check the [validation status](../docs/hardware-audit.md) before fabrication or use.
 
 Original hardware contributions: **CERN-OHL-S-2.0**, with [scope and third-party exclusions](LICENSE.md).

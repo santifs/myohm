@@ -1,0 +1,45 @@
+# Carcasa de Myohm
+
+**Diseño comprobado en CAD; no se ha impreso ni probado.** Corresponde a la placa con conector JST SH, botón a la izquierda y sin agujeros de fijación.
+
+![Carcasa cerrada, cara de los electrodos, despiece y corte](carcasa.png)
+
+Medidas exteriores: 42,4 × 36,8 × 15,0 mm. La cara del conector magnético sobresale 0,3 mm de la base.
+
+| Pieza | Función |
+|---|---|
+| `tapa` | Aloja la batería, sujeta los bordes de la placa y lleva la lengüeta del botón |
+| `base` | Cierra a presión y apoya la placa por debajo |
+| `horquilla` | Entra en el cuello del conector magnético y pasa a la base el tirón de los electrodos |
+
+## Impresión
+
+- PETG o PA12. El PLA puede partir la lengüeta del botón.
+- Los STL ya están orientados: la tapa, boca abajo; la base y la horquilla, planas.
+- Empieza por la base y la horquilla para comprobar el ajuste con la placa.
+
+## Montaje
+
+1. Programa y prueba la placa antes de cerrar: los contactos de programación quedan dentro.
+2. Mete la horquilla de lado en el cuello del conector magnético.
+3. Pega una lámina aislante de 0,3 mm sobre los chips.
+4. Comprueba la polaridad de la batería con un polímetro y enchúfala.
+5. Coloca la batería hacia el lado contrario a la antena. Fíjala con espuma fina, sin comprimirla: deja libres los 0,8 mm previstos por si se hincha.
+6. Mete la placa y la batería en la tapa, y cierra la base hasta el clic sin pellizcar los cables.
+7. Opcional: pega un trozo de filamento transparente de 1,75 mm en el agujero del LED, sin tocarlo.
+
+Para abrirla, usa la muesca del borde trasero.
+
+## Límites
+
+- El modelo supone una batería de 35 × 25 × 6 mm. Mide la tuya con su circuito de protección: una de 37 mm entra, pero tapa parte de la antena.
+- Sin probar: el clic, el tacto del botón, la resistencia de la horquilla, el Bluetooth y el calentamiento durante la carga.
+- No es estanca.
+
+## Regenerar
+
+Requiere Python con `cadquery`:
+
+```bash
+python hardware/case/make_case.py
+```
