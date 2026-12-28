@@ -3586,6 +3586,46 @@
 		)
 		(uuid "ff81dd05-4848-4a07-afb1-a6865ceff3c9")
 	)
+	(label "AIN3"
+		(at 102.87 49.53 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "18753006-b2b6-490f-a000-0c7671f0a939")
+	)
+	(label "AIN2"
+		(at 102.87 63.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e2398a08-6a0f-4a1c-bdbb-e2a83ef2f4a9")
+	)
+	(label "AIN1"
+		(at 102.87 73.66 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c701c4cd-6cf9-4c3e-995f-b3ce429cda54")
+	)
+	(label "CE0_LIM"
+		(at 102.87 102.87 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e079a22b-7e3a-446b-816c-70c5e44e6ef7")
+	)
 	(label "v-"
 		(at 77.47 68.58 0)
 		(effects
@@ -3688,7 +3728,7 @@
 			)
 		)
 	)
-	(label "v+"
+	(label "AIN3"
 		(at 64.77 125.73 0)
 		(effects
 			(font
@@ -3698,7 +3738,7 @@
 		)
 		(uuid "1d1b5187-c829-4028-b421-9b003969d377")
 	)
-	(label "v-"
+	(label "AIN2"
 		(at 64.77 130.81 0)
 		(effects
 			(font
@@ -3730,7 +3770,7 @@
 			)
 		)
 	)
-	(label "i+"
+	(label "CE0_LIM"
 		(at 36.83 125.73 180)
 		(effects
 			(font
@@ -3916,7 +3956,7 @@
 			)
 		)
 	)
-	(label "i-"
+	(label "AIN1"
 		(at 36.83 130.81 180)
 		(effects
 			(font
@@ -7600,7 +7640,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "847f43cc-fae8-45c9-a1a7-88765846bfd1")
 		(property "Reference" "IC1"
