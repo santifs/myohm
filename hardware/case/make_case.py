@@ -1,4 +1,4 @@
-"""Carcasa de Myohm: tapa, base y horquilla. Uso: python make_case.py [carpeta_salida]
+"""Carcasa de Myohm: tapa y base. Uso: python make_case.py [carpeta_salida]
 
 Cotas en mm y en coordenadas de la placa de KiCad (x a la derecha, y hacia abajo).
 z = 0 es la cara inferior de la placa; z = 1,6 la superior.
@@ -12,11 +12,10 @@ PX0, PX1, PY0, PY1, PR, PT = 127.38, 166.43, 45.08, 78.53, 2.0, 1.6
 # Carcasa
 GAP = 0.25          # holgura placa-pared
 WALL = 1.4
-FLOOR_OUT, FLOOR_IN = -2.9, -1.9   # el conector llega a -4,09: sobresale 1,2
-FORK = 0.8          # grosor de la horquilla (cuello del conector: -1,09 a -2,39)
+FLOOR_OUT, FLOOR_IN = -2.0, -1.0   # el conector llega a -4,09: sobresale 2,1
 CEIL_IN, TOP = 10.0, 11.0   # batería hasta 9,2 + 0,8 de hueco por hinchado
 FIT = 0.15          # holgura base-tapa
-SNAP = 0.35         # interferencia del clic
+SNAP = 0.3          # interferencia del clic
 CX, CY = (PX0 + PX1) / 2, (PY0 + PY1) / 2
 
 
@@ -49,7 +48,7 @@ SNAPS = [("L", 57.0, 67.0), ("R", 66.0, 76.0), ("B", 133.0, 143.0), ("B", 151.0,
 
 def ridge(side, a, b, depth, grow=0.0):
     """Resalte triangular sobre el tetón de la base (o su ranura en la tapa)."""
-    zc, h, o = -0.9, 0.55 + grow, GAP - FIT
+    zc, h, o = -0.45, 0.35 + grow, GAP - FIT
     prof = [(-0.3, zc - h), (0, zc - h), (depth, zc), (0, zc + h), (-0.3, zc + h)]
     L = b - a + 2 * grow
     w = cq.Workplane("XZ").polyline(prof).close().extrude(L / 2, both=True)
@@ -84,7 +83,7 @@ def make_lid():
     # LED: agujero para un trozo de filamento transparente de 1,75 mm
     s = s.cut(cq.Workplane("XZ").circle(0.93).extrude(4, both=True).translate((LED_X, -OY0, 2.65)))
     for sd, p, q in SNAPS:
-        s = s.cut(ridge(sd, p, q, SNAP + 0.15, 0.12))
+        s = s.cut(ridge(sd, p, q, SNAP + 0.12, 0.08))
     return s
 
 
@@ -102,25 +101,16 @@ def make_base():
         s = s.union(ridge(sd, p, q, SNAP))
     # Ventana del conector magnético (cara de 21 x 7)
     s = s.cut(box(CN[0] - 10.8, CN[0] + 10.8, CN[1] - 3.8, CN[1] + 3.8, FLOOR_OUT - 1, 1))
-    # Tope trasero de la horquilla
-    s = s.union(box(141.4, 142.4, 57.0, 61.1, FLOOR_IN - 0.1, FLOOR_IN + 0.7))
     # Muesca para abrir con la uña
     s = s.cut(box(142.5, 151.5, PY1 + GAP + WALL - 0.8, PY1 + 5, FLOOR_IN - 0.5, FLOOR_IN + 0.01))
     return s
 
 
-def make_fork():
-    """Entra de lado en el cuello del conector (17,5 x 3,5; 1,3 de alto)."""
-    s = box(142.6, 165.0, CN[1] - 5.0, CN[1] + 5.0, FLOOR_IN, FLOOR_IN + FORK)
-    s = s.cut(box(146.05, 170, CN[1] - 1.9, CN[1] + 1.9, -5, 5))
-    return s.edges("|Z").chamfer(0.4)
-
-
-PARTS = {"tapa": make_lid, "base": make_base, "horquilla": make_fork}
+PARTS = {"tapa": make_lid, "base": make_base}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent)
-    # Orientación de impresión: tapa boca abajo; base y horquilla apoyadas
+    # Orientación de impresión: tapa boca abajo; base apoyada
     for n, f in PARTS.items():
         p = f()
         v = p.val()

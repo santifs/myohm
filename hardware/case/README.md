@@ -4,38 +4,36 @@
 
 ![Carcasa cerrada, cara de los electrodos y perfil](carcasa.png)
 
-Medidas exteriores: 42,4 × 36,8 × 13,9 mm, sin contar el conector. La cara del conector magnético sobresale 1,2 mm de la base. No lleva tornillos.
+Medidas exteriores: 42,4 × 36,8 × 13,0 mm, sin contar el conector. La cara del conector magnético sobresale 2,1 mm de la base. No lleva tornillos.
 
 | Pieza | Función |
 |---|---|
 | `tapa` | Aloja la batería, sujeta los bordes de la placa y lleva la lengüeta del botón |
 | `base` | Cierra a presión y apoya la placa por debajo |
-| `horquilla` | Entra en el cuello del conector magnético y pasa a la base el tirón de los electrodos |
 
 ## Impresión
 
 - PETG o PA12. El PLA puede partir la lengüeta del botón.
-- Los STL ya están orientados: la tapa, boca abajo; la base y la horquilla, planas.
-- Empieza por la base y la horquilla para comprobar el ajuste con la placa.
+- Los STL ya están orientados: la tapa, boca abajo; la base, plana.
+- Empieza por la base para comprobar el ajuste con la placa.
 
 ## Montaje
 
-![Despiece, corte y colocación de la horquilla](montaje.png)
+![Despiece y corte](montaje.png)
 
 1. Programa y prueba la placa antes de cerrar: los contactos de programación quedan dentro.
-2. Mete la horquilla de lado en el cuello del conector magnético.
-3. Pega una lámina aislante de 0,3 mm sobre los chips.
-4. Comprueba la polaridad de la batería con un polímetro y enchúfala.
-5. Coloca la batería hacia el lado contrario a la antena. Fíjala con espuma fina, sin comprimirla: deja libres los 0,8 mm previstos por si se hincha.
-6. Mete la placa y la batería en la tapa, y cierra la base hasta el clic sin pellizcar los cables.
-7. Opcional: pega un trozo de filamento transparente de 1,75 mm en el agujero del LED, sin tocarlo.
+2. Pega una lámina aislante de 0,3 mm sobre los chips.
+3. Comprueba la polaridad de la batería con un polímetro y enchúfala.
+4. Coloca la batería hacia el lado contrario a la antena. Fíjala con espuma fina, sin comprimirla: deja libres los 0,8 mm previstos por si se hincha.
+5. Mete la placa y la batería en la tapa, y cierra la base hasta el clic sin pellizcar los cables.
+6. Opcional: pega un trozo de filamento transparente de 1,75 mm en el agujero del LED, sin tocarlo.
 
 Para abrirla, usa la muesca del borde trasero.
 
 ## Límites
 
 - El modelo supone una batería de 35 × 25 × 6 mm. Mide la tuya con su circuito de protección: una de 37 mm entra, pero tapa parte de la antena.
-- Sin probar: el clic, el tacto del botón, la resistencia de la horquilla, el Bluetooth y el calentamiento durante la carga.
+- Sin probar: el clic, el tacto del botón, la rigidez de la base (1 mm), el Bluetooth y el calentamiento durante la carga.
 - No es estanca.
 
 ## Regenerar
