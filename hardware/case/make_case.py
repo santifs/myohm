@@ -12,8 +12,9 @@ PX0, PX1, PY0, PY1, PR, PT = 127.38, 166.43, 45.08, 78.53, 2.0, 1.6
 # Carcasa
 GAP = 0.25          # holgura placa-pared
 WALL = 1.4
-FLOOR_OUT, FLOOR_IN = -3.8, -2.3
-CEIL_IN, TOP = 10.0, 11.2   # batería hasta 9,2 + 0,8 de hueco por hinchado
+FLOOR_OUT, FLOOR_IN = -2.9, -1.9   # el conector llega a -4,09: sobresale 1,2
+FORK = 0.8          # grosor de la horquilla (cuello del conector: -1,09 a -2,39)
+CEIL_IN, TOP = 10.0, 11.0   # batería hasta 9,2 + 0,8 de hueco por hinchado
 FIT = 0.15          # holgura base-tapa
 SNAP = 0.35         # interferencia del clic
 CX, CY = (PX0 + PX1) / 2, (PY0 + PY1) / 2
@@ -48,7 +49,7 @@ SNAPS = [("L", 57.0, 67.0), ("R", 66.0, 76.0), ("B", 133.0, 143.0), ("B", 151.0,
 
 def ridge(side, a, b, depth, grow=0.0):
     """Resalte triangular sobre el tetón de la base (o su ranura en la tapa)."""
-    zc, h, o = -1.2, 0.55 + grow, GAP - FIT
+    zc, h, o = -0.9, 0.55 + grow, GAP - FIT
     prof = [(-0.3, zc - h), (0, zc - h), (depth, zc), (0, zc + h), (-0.3, zc + h)]
     L = b - a + 2 * grow
     w = cq.Workplane("XZ").polyline(prof).close().extrude(L / 2, both=True)
@@ -88,7 +89,7 @@ def make_lid():
 
 
 def make_base():
-    s = slab(GAP + WALL, FLOOR_OUT, FLOOR_IN).faces("<Z").edges().fillet(0.8)
+    s = slab(GAP + WALL, FLOOR_OUT, FLOOR_IN).faces("<Z").edges().fillet(0.6)
     s = s.union(slab(GAP - FIT, FLOOR_IN - 0.1, 0.0).cut(slab(-1.2, FLOOR_IN - 1, 1)))
     # Relleno bajo el USB-C, enrasado con el rebaje de la tapa
     s = s.union(box(USB_X - 4.65, USB_X + 4.65, OY0 + 0.7, IY0 + 0.6, FLOOR_IN - 0.1, 1.35))
@@ -102,15 +103,15 @@ def make_base():
     # Ventana del conector magnético (cara de 21 x 7)
     s = s.cut(box(CN[0] - 10.8, CN[0] + 10.8, CN[1] - 3.8, CN[1] + 3.8, FLOOR_OUT - 1, 1))
     # Tope trasero de la horquilla
-    s = s.union(box(141.4, 142.4, 57.0, 61.1, FLOOR_IN - 0.1, FLOOR_IN + 1.0))
+    s = s.union(box(141.4, 142.4, 57.0, 61.1, FLOOR_IN - 0.1, FLOOR_IN + 0.7))
     # Muesca para abrir con la uña
-    s = s.cut(box(142.5, 151.5, PY1 + GAP + WALL - 0.8, PY1 + 5, FLOOR_IN - 0.7, FLOOR_IN + 0.01))
+    s = s.cut(box(142.5, 151.5, PY1 + GAP + WALL - 0.8, PY1 + 5, FLOOR_IN - 0.5, FLOOR_IN + 0.01))
     return s
 
 
 def make_fork():
     """Entra de lado en el cuello del conector (17,5 x 3,5; 1,3 de alto)."""
-    s = box(142.6, 165.0, CN[1] - 5.0, CN[1] + 5.0, FLOOR_IN, FLOOR_IN + 1.1)
+    s = box(142.6, 165.0, CN[1] - 5.0, CN[1] + 5.0, FLOOR_IN, FLOOR_IN + FORK)
     s = s.cut(box(146.05, 170, CN[1] - 1.9, CN[1] + 1.9, -5, 5))
     return s.edges("|Z").chamfer(0.4)
 

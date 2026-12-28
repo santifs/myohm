@@ -2,9 +2,9 @@
 
 **Diseño comprobado en CAD; no se ha impreso ni probado.** Corresponde a la placa con conector JST SH, botón a la izquierda y sin agujeros de fijación.
 
-![Carcasa cerrada, cara de los electrodos, despiece y corte](carcasa.png)
+![Carcasa cerrada, cara de los electrodos y perfil](carcasa.png)
 
-Medidas exteriores: 42,4 × 36,8 × 15,0 mm. La cara del conector magnético sobresale 0,3 mm de la base.
+Medidas exteriores: 42,4 × 36,8 × 13,9 mm, sin contar el conector. La cara del conector magnético sobresale 1,2 mm de la base. No lleva tornillos.
 
 | Pieza | Función |
 |---|---|
@@ -19,6 +19,8 @@ Medidas exteriores: 42,4 × 36,8 × 15,0 mm. La cara del conector magnético sob
 - Empieza por la base y la horquilla para comprobar el ajuste con la placa.
 
 ## Montaje
+
+![Despiece, corte y colocación de la horquilla](montaje.png)
 
 1. Programa y prueba la placa antes de cerrar: los contactos de programación quedan dentro.
 2. Mete la horquilla de lado en el cuello del conector magnético.
