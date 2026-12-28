@@ -63,7 +63,7 @@ C44,100nF,Capacitor_SMD:C_0201_0603Metric,,UNVERIFIED
 C45,10µF,Capacitor_SMD:C_0603_1608Metric,,UNVERIFIED
 C46,10µF,Capacitor_SMD:C_0603_1608Metric,,UNVERIFIED
 C47,10µF,Capacitor_SMD:C_0603_1608Metric,,UNVERIFIED
-CN2,Battery_Cell,Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,,UNVERIFIED
+CN2,Battery_Cell,Connector_JST:JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal,,UNVERIFIED
 L5,2.2µH,Inductor_SMD:L_0805_2012Metric_Pad1.05x1.20mm_HandSolder,,UNVERIFIED
 NT1,Net tie,NetTie:NetTie-2_SMD_Pad0.5mm,,UNVERIFIED
 R4,10 Kohms,Capacitor_SMD:C_0402_1005Metric,,UNVERIFIED
@@ -80,8 +80,6 @@ C50,10µF,Capacitor_SMD:C_0603_1608Metric,,UNVERIFIED
 C51,100nF,Capacitor_SMD:C_0201_0603Metric,,UNVERIFIED
 C52,100nF,Capacitor_SMD:C_0201_0603Metric,,UNVERIFIED
 FB1,120R/0.55A,Inductor_SMD:L_0402_1005Metric,,UNVERIFIED
-H1,MountingHole,MountingHole:MountingHole_2.2mm_M2,,UNVERIFIED
-H2,MountingHole,MountingHole:MountingHole_2.2mm_M2,,UNVERIFIED
 J1,USB_C_Receptacle_PowerOnly_6P,Messi:USB_C_Receptacle_GCT_USB4135-GF-A_6P_TopMnt_Horizontal,https://www.usb.org/sites/default/files/documents/usb_type-c.zip,UNVERIFIED
 J4,TC2030,Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical,https://www.tag-connect.com/wp-content/uploads/bsk-pdf-manager/2019/12/TC2030-IDC-NL-Datasheet-Rev-B.pdf,UNVERIFIED
 R9,1M0,Resistor_SMD:R_0201_0603Metric,,UNVERIFIED
