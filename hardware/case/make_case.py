@@ -58,6 +58,36 @@ def ridge(side, a, b, depth, grow=0.0):
     return w.rotate((0, 0, 0), (0, 0, 1), ang).translate(pos)
 
 
+def logo(width=30.0, depth=0.4):
+    """Logotipo (design/myohm/myohm-editable.svg) para grabar; se lee con el USB-C hacia abajo."""
+    s, h = width / 1338, 19.0   # semiancho del trazo en unidades del SVG
+
+    def at(w, x, y):
+        return w.translate((CX - (x - 710) * s, -CY + (y - 260) * s, TOP - depth))
+
+    def bar(x, y0, y1):
+        return at(cq.Workplane("XY").rect(2 * h * s, (y1 - y0) * s).extrude(1), x, (y0 + y1) / 2)
+
+    def ring(x, y, r, half=0):
+        """Anillo; half = -1 deja la mitad superior del SVG y 1 la inferior."""
+        w = cq.Workplane("XY").circle((r + h) * s).circle((r - h) * s).extrude(1)
+        if half:
+            w = w.intersect(cq.Workplane("XY").rect(4 * r * s, 2 * r * s).extrude(1)
+                            .translate((0, half * r * s, 0)))
+        return at(w, x, y)
+
+    parts = [ring(710, 260, 100)]
+    for d in (0, 1020):                                            # m, m
+        parts += [bar(x + d, 229, 360) for x in (60, 200, 340)]
+        parts += [ring(x + d, 230, 70, -1) for x in (130, 270)]
+    parts += [bar(415, 160, 286), bar(565, 160, 470), ring(490, 285, 75, 1)]     # y
+    parts += [bar(1005, 234, 360), bar(855, 50, 360), ring(930, 235, 75, -1)]    # h
+    w = parts[0]
+    for q in parts[1:]:
+        w = w.union(q)
+    return w
+
+
 def make_lid():
     s = slab(GAP + WALL, FLOOR_IN, TOP).faces(">Z").edges().fillet(1.6)
     s = s.cut(slab(GAP, FLOOR_IN - 1, CEIL_IN))
@@ -84,7 +114,7 @@ def make_lid():
     s = s.cut(cq.Workplane("XZ").circle(0.93).extrude(4, both=True).translate((LED_X, -OY0, 2.65)))
     for sd, p, q in SNAPS:
         s = s.cut(ridge(sd, p, q, SNAP + 0.12, 0.08))
-    return s
+    return s.cut(logo())
 
 
 def make_base():

@@ -2,9 +2,9 @@
 
 **Diseño comprobado en CAD; no se ha impreso ni probado.** Corresponde a la placa con conector JST SH, botón a la izquierda y sin agujeros de fijación.
 
-![Carcasa cerrada, cara de los electrodos y perfil](carcasa.png)
+![Carcasa cerrada, cara de los electrodos, logo y perfil](carcasa.png)
 
-Medidas exteriores: 42,4 × 36,8 × 13,0 mm, sin contar el conector. La cara del conector magnético sobresale 2,1 mm de la base. No lleva tornillos.
+Medidas exteriores: 42,4 × 36,8 × 13,0 mm, sin contar el conector. La cara del conector magnético sobresale 2,1 mm de la base. No lleva tornillos. El logo va grabado 0,4 mm en la tapa, con trazos de 0,85 mm.
 
 | Pieza | Función |
 |---|---|
