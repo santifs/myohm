@@ -1,45 +1,27 @@
-# Carcasa de Myohm
+# Carcasas de Myohm
 
-**Diseño comprobado en CAD; no se ha impreso ni probado.** Corresponde a la placa con conector JST SH, botón a la izquierda y sin agujeros de fijación.
+Hay dos carcasas y **no son intercambiables**: cada una es para una versión de la placa principal. Míralo en tu placa antes de imprimir.
 
-![Carcasa cerrada, cara de los electrodos, logo y perfil](carcasa.png)
+![Cómo distinguir las dos placas](que-placa-tengo.png)
 
-Medidas exteriores: 42,4 × 36,8 × 13,0 mm, sin contar el conector. La cara del conector magnético sobresale 2,1 mm de la base. No lleva tornillos. El logo va grabado 0,4 mm en la tapa, con trazos de 0,85 mm.
+| | [`placa-jst-ph`](placa-jst-ph/README.md) | [`placa-jst-sh`](placa-jst-sh/README.md) |
+|---|---|---|
+| **Placa** | La ya fabricada | La nueva, todavía sin fabricar |
+| **Conector de batería** | JST PH, grande | JST SH, pequeño |
+| **Botón** | Entre el USB-C y el conector de batería | En la esquina, a la izquierda del USB-C |
+| **Agujeros en la placa** | Dos | Ninguno |
+| **Cierre** | Dos tornillos M2×6 | A presión, sin tornillos |
+| **Batería** | Hasta 4 × 20 × 20 mm | 35 × 25 × 6 mm (602535) |
+| **Tamaño exterior** | 42,8 × 37,2 × 10,0 mm | 42,4 × 36,8 × 13,0 mm |
+| **Saliente del conector magnético** | 2,9 mm | 2,1 mm |
+| **Archivos para imprimir** | `base.stl` y `lid.stl`, o `print_both.3mf` | `base.stl` y `tapa.stl` |
+| **Modelo editable** | `myohm_enclosure.scad` (OpenSCAD) | `make_case.py` (CadQuery) y STEP |
 
-| Pieza | Función |
-|---|---|
-| `tapa` | Aloja la batería, sujeta los bordes de la placa y lleva la lengüeta del botón |
-| `base` | Cierra a presión y apoya la placa por debajo |
+**La batería 602535 no cabe en `placa-jst-ph`**, tampoco soldada y sin el conector: necesita unos 7,3 mm sobre la placa y hay 6, y además choca con una de las torres de los tornillos.
 
-## Impresión
+Las dos están comprobadas en CAD. Ninguna se ha probado impresa.
 
-- PETG o PA12. El PLA puede partir la lengüeta del botón.
-- Los STL ya están orientados: la tapa, boca abajo; la base, plana.
-- Empieza por la base para comprobar el ajuste con la placa.
+## Archivos de cada placa
 
-## Montaje
-
-![Despiece y corte](montaje.png)
-
-1. Programa y prueba la placa antes de cerrar: los contactos de programación quedan dentro.
-2. Pega una lámina aislante de 0,3 mm sobre los chips.
-3. Comprueba la polaridad de la batería con un polímetro y enchúfala.
-4. Coloca la batería hacia el lado contrario a la antena. Fíjala con espuma fina, sin comprimirla: deja libres los 0,8 mm previstos por si se hincha.
-5. Mete la placa y la batería en la tapa, y cierra la base hasta el clic sin pellizcar los cables.
-6. Opcional: pega un trozo de filamento transparente de 1,75 mm en el agujero del LED, sin tocarlo.
-
-Para abrirla, usa la muesca del borde trasero.
-
-## Límites
-
-- El modelo supone una batería de 35 × 25 × 6 mm. Mide la tuya con su circuito de protección: una de 37 mm entra, pero tapa parte de la antena.
-- Sin probar: el clic, el tacto del botón, la rigidez de la base (1 mm), el Bluetooth y el calentamiento durante la carga.
-- No es estanca.
-
-## Regenerar
-
-Requiere Python con `cadquery`:
-
-```bash
-python hardware/case/make_case.py
-```
+- `placa-jst-sh` corresponde al diseño actual de [`../mainboard`](../mainboard).
+- `placa-jst-ph` encaja con la forma, los conectores y los agujeros que tenía `hardware/mainboard` hasta el commit `ac64957`. El cambio llegó en `f2cc2be`. Los archivos de fabricación actuales no son los de esta placa.
