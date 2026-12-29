@@ -6,7 +6,7 @@
 
 ![Carcasa cerrada, cara de los electrodos, logo y perfil](carcasa.png)
 
-Medidas exteriores: 42,4 × 36,8 × 13,0 mm, sin contar el conector. La cara del conector magnético sobresale 2,1 mm de la base. No lleva tornillos. El logo va grabado 0,4 mm en la tapa, con trazos de 0,85 mm.
+Medidas exteriores: 42,6 × 37,0 × 13,4 mm, sin contar el conector. La cara del conector magnético sobresale 1,9 mm de la base. No lleva tornillos. El logo va grabado 0,4 mm en la tapa, con trazos de 0,85 mm.
 
 | Pieza | Función |
 |---|---|
@@ -15,7 +15,8 @@ Medidas exteriores: 42,4 × 36,8 × 13,0 mm, sin contar el conector. La cara del
 
 ## Impresión
 
-- PETG o PA12. El PLA puede partir la lengüeta del botón.
+- PA12 (MJF) o PETG. Para encargarla, sigue la [guía de JLC3DP](../README.md#encargar-las-de-cierre-a-presión-en-jlc3dp).
+- El PLA puede partir la lengüeta del botón.
 - Los STL ya están orientados: la tapa, boca abajo; la base, plana.
 - Empieza por la base para comprobar el ajuste con la placa.
 
@@ -35,7 +36,7 @@ Para abrirla, usa la muesca del borde trasero.
 ## Límites
 
 - El modelo supone una batería de 35 × 25 × 6 mm. Mide la tuya con su circuito de protección: una de 37 mm entra, pero tapa parte de la antena.
-- Sin probar: el clic, el tacto del botón, la rigidez de la base (1 mm), el Bluetooth y el calentamiento durante la carga.
+- Sin probar: el clic, el tacto del botón, la rigidez de la base (1,2 mm), el Bluetooth y el calentamiento durante la carga.
 - No es estanca.
 
 ## Regenerar
@@ -43,5 +44,5 @@ Para abrirla, usa la muesca del borde trasero.
 Requiere Python con `cadquery`:
 
 ```bash
-python hardware/case/placa-jst-sh/make_case.py
+python hardware/case/make_case.py placa-jst-sh
 ```

@@ -2,7 +2,7 @@
 
 > **Only for the board already fabricated**: large JST PH battery connector, button next to it and two mounting holes. It does not fit the current design in `hardware/mainboard`. [Which board do I have?](../README.md)
 >
-> **Battery:** 4 × 20 × 20 mm at most. A 602535 (35 × 25 × 6 mm) does not fit, even soldered with the connector removed.
+> **Battery:** 4 × 20 × 20 mm at most. A 602535 (35 × 25 × 6 mm) does not fit; for that battery soldered to the board, use [`placa-jst-ph-bateria-soldada`](../placa-jst-ph-bateria-soldada/README.md).
 
 Two-part printable case for this board, closed with two screws. The source is [`myohm_enclosure.scad`](myohm_enclosure.scad) (OpenSCAD 2021+). Every dimension is a parameter at the top of the file.
 

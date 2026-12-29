@@ -1,21 +1,27 @@
-"""Carcasa de Myohm: tapa y base. Uso: python make_case.py [carpeta_salida]
+"""Carcasas de Myohm con cierre a presión: tapa y base.
+
+Uso: python make_case.py [variante] [carpeta_salida]
+Variantes: placa-jst-sh, placa-jst-ph-bateria-soldada. Sin argumentos, genera las dos.
 
 Cotas en mm y en coordenadas de la placa de KiCad (x a la derecha, y hacia abajo).
 z = 0 es la cara inferior de la placa; z = 1,6 la superior.
 """
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 import cadquery as cq
 
 # Placa
 PX0, PX1, PY0, PY1, PR, PT = 127.38, 166.43, 45.08, 78.53, 2.0, 1.6
 # Carcasa
-GAP = 0.25          # holgura placa-pared
+GAP = 0.35          # holgura placa-pared
 WALL = 1.4
-FLOOR_OUT, FLOOR_IN = -2.0, -1.0   # el conector llega a -4,09: sobresale 2,1
-CEIL_IN, TOP = 10.0, 11.0   # batería hasta 9,2 + 0,8 de hueco por hinchado
-FIT = 0.15          # holgura base-tapa
-SNAP = 0.3          # interferencia del clic
+FLOOR_OUT, FLOOR_IN = -2.2, -1.0   # el conector llega a -4,09: sobresale 1,9
+ROOF = 1.2          # grosor del techo
+FIT = 0.25          # holgura base-tapa, por lado
+SNAP = 0.6          # altura del resalte: agarra SNAP - FIT = 0,35
+SLOT = 0.6          # ranuras de la lengüeta del botón
+NUB = 0.27          # deja 0,3 mm entre la lengüeta y el pulsador en reposo
 CX, CY = (PX0 + PX1) / 2, (PY0 + PY1) / 2
 
 
@@ -34,16 +40,41 @@ def slab(off, z0, z1):
 IX0, IX1, IY0, IY1 = PX0 - GAP, PX1 + GAP, PY0 - GAP, PY1 + GAP
 OY0 = IY0 - WALL
 USB_X, USB_Z = 143.08, 3.23
-BTN_X = 131.2
-LED_X = 152.6
 CN = (155.0, 59.05)
 
-# Topes sobre el borde de la placa: (x0, x1, y0, y1)
-TABS = [(127.0, 128.3, 57.5, 60.5), (127.0, 128.3, 65.5, 68.5),
-        (165.95, 166.8, 54.5, 57.0), (165.95, 166.8, 72.0, 75.0),
-        (155.0, 158.0, 78.0, 78.9), (134.5, 135.9, 44.7, 45.6)]
-# Resaltes del clic: (lado, inicio, fin)
-SNAPS = [("L", 57.0, 67.0), ("R", 66.0, 76.0), ("B", 133.0, 143.0), ("B", 151.0, 161.0), ("F", 155.5, 163.5)]
+
+@dataclass(frozen=True)
+class Variant:
+    btn_x: float
+    led: tuple          # (lado de la pared, x)
+    ceil: float         # techo interior; la batería de 6 mm llega a 9,2
+    tabs: list          # topes sobre el borde de la placa: (x0, x1, y0, y1)
+    snaps: list         # resaltes del clic: (lado, inicio, fin)
+    stops: list         # topes de la batería: (x0, x1, y0, y1, z0)
+
+
+VARIANTS = {
+    # Diseño actual de hardware/mainboard
+    "placa-jst-sh": Variant(
+        btn_x=131.2, led=("F", 152.6), ceil=10.0,
+        tabs=[(127.0, 128.3, 57.5, 60.5), (127.0, 128.3, 65.5, 68.5),
+              (165.95, 166.8, 54.5, 57.0), (165.95, 166.8, 72.0, 75.0),
+              (155.0, 158.0, 78.0, 78.9), (134.5, 135.9, 44.7, 45.6)],
+        snaps=[("L", 57.0, 67.0), ("R", 66.0, 76.0), ("B", 133.0, 143.0),
+               ("B", 151.0, 161.0), ("F", 155.5, 163.5)],
+        stops=[(139.5, 147.0, 51.9, 52.8, 5.4), (127.0, 129.0, 57.0, 58.2, 4.0),
+               (127.0, 129.0, 72.0, 73.2, 4.0)]),
+    # Placa fabricada, sin el conector JST PH y con la batería soldada. Sin topes:
+    # los cables pasan entre el USB-C y la batería y rodean el lado de la antena.
+    "placa-jst-ph-bateria-soldada": Variant(
+        btn_x=153.5, led=("B", 134.75), ceil=10.2,
+        tabs=[(127.0, 128.3, 57.5, 60.5), (127.0, 128.3, 65.5, 68.5),
+              (166.0, 166.8, 60.0, 63.0),
+              (163.6, 166.0, 44.7, 45.7), (134.0, 135.9, 44.7, 45.6)],
+        snaps=[("L", 57.0, 67.0), ("R", 66.0, 76.0), ("B", 133.0, 143.0),
+               ("B", 151.0, 161.0), ("F", 156.7, 164.2)],
+        stops=[]),
+}
 
 
 def ridge(side, a, b, depth, grow=0.0):
@@ -58,12 +89,12 @@ def ridge(side, a, b, depth, grow=0.0):
     return w.rotate((0, 0, 0), (0, 0, 1), ang).translate(pos)
 
 
-def logo(width=30.0, depth=0.4):
+def logo(top, width=30.0, depth=0.4):
     """Logotipo (design/myohm/myohm-editable.svg) para grabar; se lee con el USB-C hacia abajo."""
     s, h = width / 1338, 19.0   # semiancho del trazo en unidades del SVG
 
     def at(w, x, y):
-        return w.translate((CX - (x - 710) * s, -CY + (y - 260) * s, TOP - depth))
+        return w.translate((CX - (x - 710) * s, -CY + (y - 260) * s, top - depth))
 
     def bar(x, y0, y1):
         return at(cq.Workplane("XY").rect(2 * h * s, (y1 - y0) * s).extrude(1), x, (y0 + y1) / 2)
@@ -88,36 +119,39 @@ def logo(width=30.0, depth=0.4):
     return w
 
 
-def make_lid():
-    s = slab(GAP + WALL, FLOOR_IN, TOP).faces(">Z").edges().fillet(1.6)
-    s = s.cut(slab(GAP, FLOOR_IN - 1, CEIL_IN))
-    for x0, x1, y0, y1 in TABS:
+def make_lid(v):
+    top, btn = v.ceil + ROOF, v.btn_x
+    s = slab(GAP + WALL, FLOOR_IN, top).faces(">Z").edges().fillet(1.6)
+    s = s.cut(slab(GAP, FLOOR_IN - 1, v.ceil))
+    if not v.stops:   # esquinas más vivas, para que quepan las de la batería
+        s = s.cut(box(IX0, IX1, IY0, IY1, 3.0, v.ceil).edges("|Z").fillet(1.5))
+    for x0, x1, y0, y1 in v.tabs:
         s = s.union(box(x0, x1, y0, y1, PT + 0.1, PT + 1.3))
-    # Topes de la batería: delante (tras el USB-C) y lado de la antena
-    s = s.union(box(139.5, 147.0, 51.9, 52.8, 5.4, CEIL_IN + 0.2))
-    for y in (57.0, 72.0):
-        s = s.union(box(127.0, 129.0, y, y + 1.2, 4.0, CEIL_IN + 0.2))
-    s = s.intersect(slab(GAP + WALL, FLOOR_IN, TOP).faces(">Z").edges().fillet(1.6))
+    for x0, x1, y0, y1, z0 in v.stops:
+        s = s.union(box(x0, x1, y0, y1, z0, v.ceil + 0.2))
+    s = s.intersect(slab(GAP + WALL, FLOOR_IN, top).faces(">Z").edges().fillet(1.6))
     # USB-C: rebaje para el cuerpo del cable y paso del conector, abierto por abajo
     s = s.cut(box(USB_X - 6.5, USB_X + 6.5, OY0 - 1, OY0 + 0.9, FLOOR_IN - 1, USB_Z + 3.5))
     s = s.cut(box(USB_X - 4.8, USB_X + 4.8, OY0 - 1, IY0 + 0.1, FLOOR_IN - 1, USB_Z + 1.95))
     # Botón: lengüeta flexible
-    for x in (BTN_X - 1.9, BTN_X + 1.4):
-        s = s.cut(box(x, x + 0.5, OY0 - 1, IY0 + 0.05, FLOOR_IN - 1, 8.8))
-    a, b = BTN_X - 1.45, BTN_X + 1.45
+    for x in (btn - 1.4 - SLOT, btn + 1.4):
+        s = s.cut(box(x, x + SLOT, OY0 - 1, IY0 + 0.05, FLOOR_IN - 1, 8.8))
+    a, b = btn - 1.45, btn + 1.45
     s = s.cut(box(a, b, OY0 - 1, IY0 + 0.05, FLOOR_IN - 1, 0.2))
-    s = s.cut(box(a, b, IY0 - 0.5, IY0 + 0.05, FLOOR_IN - 1, PT + 0.1))
-    s = s.cut(box(a, b, IY0 - 0.5, IY0 + 0.05, 3.6, 8.8))
-    s = s.cut(box(a, b, IY0 - 0.12, IY0 + 0.05, PT, 3.7))
-    s = s.union(box(BTN_X - 1.0, BTN_X + 1.0, OY0 - 0.4, OY0 + 0.1, 1.7, 3.5))
+    s = s.cut(box(a, b, IY0 - 0.4, IY0 + 0.05, FLOOR_IN - 1, PT + 0.1))
+    s = s.cut(box(a, b, IY0 - 0.4, IY0 + 0.05, 3.6, 8.8))
+    s = s.cut(box(a, b, IY0 - NUB, IY0 + 0.05, PT, 3.7))
+    s = s.union(box(btn - 1.0, btn + 1.0, OY0 - 0.4, OY0 + 0.1, 1.7, 3.5))
     # LED: agujero para un trozo de filamento transparente de 1,75 mm
-    s = s.cut(cq.Workplane("XZ").circle(0.93).extrude(4, both=True).translate((LED_X, -OY0, 2.65)))
-    for sd, p, q in SNAPS:
+    s = s.cut(cq.Workplane("XZ").circle(0.93).extrude(4, both=True).translate(
+        (v.led[1], -OY0 if v.led[0] == "F" else -(PY1 + GAP + WALL), 2.65)))
+    for sd, p, q in v.snaps:
         s = s.cut(ridge(sd, p, q, SNAP + 0.12, 0.08))
-    return s.cut(logo())
+    return s.cut(logo(top))
 
 
-def make_base():
+def make_base(v):
+    btn = v.btn_x
     s = slab(GAP + WALL, FLOOR_OUT, FLOOR_IN).faces("<Z").edges().fillet(0.6)
     s = s.union(slab(GAP - FIT, FLOOR_IN - 0.1, 0.0).cut(slab(-1.2, FLOOR_IN - 1, 1)))
     # Relleno bajo el USB-C, enrasado con el rebaje de la tapa
@@ -126,8 +160,8 @@ def make_base():
     s = s.union(box(USB_X - 6.35, USB_X + 6.35, OY0, OY0 + 0.75, FLOOR_IN - 0.1, USB_Z - 3.5))
     s = s.cut(box(PX0, PX1, PY0 - 0.2, PY1, 0.0, 5))
     # Cierre bajo la lengüeta del botón
-    s = s.union(box(BTN_X - 1.7, BTN_X + 1.7, OY0, IY0 - 0.5, FLOOR_IN - 0.1, 0.0))
-    for sd, p, q in SNAPS:
+    s = s.union(box(btn - 1.7, btn + 1.7, OY0, IY0 - 0.5, FLOOR_IN - 0.1, 0.0))
+    for sd, p, q in v.snaps:
         s = s.union(ridge(sd, p, q, SNAP))
     # Ventana del conector magnético (cara de 21 x 7)
     s = s.cut(box(CN[0] - 10.8, CN[0] + 10.8, CN[1] - 3.8, CN[1] + 3.8, FLOOR_OUT - 1, 1))
@@ -138,13 +172,12 @@ def make_base():
 
 PARTS = {"tapa": make_lid, "base": make_base}
 
-if __name__ == "__main__":
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent)
+
+def export(name, out):
     # Orientación de impresión: tapa boca abajo; base apoyada
     for n, f in PARTS.items():
-        p = f()
+        p = f(VARIANTS[name])
         v = p.val()
-        print(n, "sólidos", len(p.solids().vals()), "válido", v.isValid(), "volumen mm3", round(v.Volume()))
         cq.exporters.export(p, str(out / f"{n}.step"))
         q = p.translate((-CX, CY, 0))
         if n == "tapa":
@@ -152,4 +185,11 @@ if __name__ == "__main__":
         q = q.translate((0, 0, -q.val().BoundingBox().zmin))
         cq.exporters.export(q, str(out / f"{n}.stl"), tolerance=0.02, angularTolerance=0.15)
         bb = q.val().BoundingBox()
-        print("   ", round(bb.xlen, 1), "x", round(bb.ylen, 1), "x", round(bb.zlen, 1))
+        print(name, n, "sólidos", len(p.solids().vals()), "válido", v.isValid(), "mm3", round(v.Volume()),
+              f"{bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}")
+
+
+if __name__ == "__main__":
+    here = Path(__file__).parent
+    for name in sys.argv[1:2] or VARIANTS:
+        export(name, Path(sys.argv[2]) if len(sys.argv) > 2 else here / name)
