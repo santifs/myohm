@@ -1,16 +1,339 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-10-08T11:42:05",
+    "date": "2026-12-29T20:28:13",
     "ignored_checks": [],
     "included_severities": [
         "error",
         "warning",
         "exclusion"
     ],
-    "kicad_version": "10.0.3",
+    "kicad_version": "10.0.8",
     "schematic_parity": [],
     "source": "AllInOne.kicad_pcb",
     "unconnected_items": [],
-    "violations": []
+    "violations": [
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2642 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 164.4,
+                        "y": 45.1
+                    },
+                    "uuid": "b6a04985-a2df-4908-85ab-530d230daeb1"
+                },
+                {
+                    "description": "Pad 3 [unconnected-(SW1-Pad3)] of SW1 on F.Cu",
+                    "pos": {
+                        "x": 155.625,
+                        "y": 46.12625
+                    },
+                    "uuid": "7bcd52cc-81ed-41c3-a91a-9b98a443fb1c"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        },
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2642 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 164.4,
+                        "y": 45.1
+                    },
+                    "uuid": "b6a04985-a2df-4908-85ab-530d230daeb1"
+                },
+                {
+                    "description": "Pad 4 [unconnected-(SW1-Pad4)] of SW1 on F.Cu",
+                    "pos": {
+                        "x": 151.375,
+                        "y": 46.12625
+                    },
+                    "uuid": "72b0f119-5bd2-4a2f-9198-6cd1ad8dfbe3"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [AVDD_2] on F.Cu, length 0.7800 mm",
+                    "pos": {
+                        "x": 136.12,
+                        "y": 71.85
+                    },
+                    "uuid": "4100f7ac-4f67-4680-917d-1f23743c3553"
+                },
+                {
+                    "description": "Via [AVDD_2] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 136.65,
+                        "y": 71.85
+                    },
+                    "uuid": "0655681e-ccf9-4834-9fad-459cbe2cd06a"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [AVDD_2] on F.Cu, length 1.2728 mm",
+                    "pos": {
+                        "x": 136.9,
+                        "y": 71.85
+                    },
+                    "uuid": "e738c7fb-44e0-4198-8c48-d2e1f35e02a2"
+                },
+                {
+                    "description": "Via [AVDD_2] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 136.65,
+                        "y": 71.85
+                    },
+                    "uuid": "0655681e-ccf9-4834-9fad-459cbe2cd06a"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 1.2050 mm",
+                    "pos": {
+                        "x": 137.435,
+                        "y": 57.2525
+                    },
+                    "uuid": "3ccd40f7-7c2f-46d9-86f0-166118b21d7c"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 138.69,
+                        "y": 57.3025
+                    },
+                    "uuid": "fa2c0d5a-4000-4a42-8ea6-a21adbaefd14"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 1.2050 mm",
+                    "pos": {
+                        "x": 138.64,
+                        "y": 56.0475
+                    },
+                    "uuid": "45069d83-4d6f-47f1-a640-5c3e96c329a6"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 138.69,
+                        "y": 57.3025
+                    },
+                    "uuid": "fa2c0d5a-4000-4a42-8ea6-a21adbaefd14"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 2.7000 mm",
+                    "pos": {
+                        "x": 159.625,
+                        "y": 68.4
+                    },
+                    "uuid": "4597a1d8-95a6-4d52-a881-fddb04deea2a"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 156.75,
+                        "y": 68.225
+                    },
+                    "uuid": "80923d96-60cb-484c-9547-2e5cdb1e9d0b"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 1.0607 mm",
+                    "pos": {
+                        "x": 155.425,
+                        "y": 66.9
+                    },
+                    "uuid": "81eb2ad0-595e-4b34-92f4-7fd1b8257c84"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 155.55,
+                        "y": 67.025
+                    },
+                    "uuid": "b4992bf6-030c-4c13-ae58-1abe1f0c9b8e"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 1.4000 mm",
+                    "pos": {
+                        "x": 144.05,
+                        "y": 70.35
+                    },
+                    "uuid": "925099bf-a536-4340-b7f2-65592d68dabc"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 142.8,
+                        "y": 70.55
+                    },
+                    "uuid": "aceb5d8f-b3c7-4b2f-9b72-a402655715d2"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 2.7000 mm",
+                    "pos": {
+                        "x": 155.425,
+                        "y": 64.2
+                    },
+                    "uuid": "abbc223c-a5a5-44a6-b2c4-20705321fefe"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 155.55,
+                        "y": 67.025
+                    },
+                    "uuid": "b4992bf6-030c-4c13-ae58-1abe1f0c9b8e"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 1.0000 mm",
+                    "pos": {
+                        "x": 139.25,
+                        "y": 71.55
+                    },
+                    "uuid": "b3c1316e-1f60-4045-adcf-7c5960d31c21"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 139.2,
+                        "y": 70.55
+                    },
+                    "uuid": "fa7195be-008f-4132-a751-a0b44d9aca5a"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 1.0607 mm",
+                    "pos": {
+                        "x": 156.925,
+                        "y": 68.4
+                    },
+                    "uuid": "be26b298-8f8b-4d88-9545-d618fa25923e"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 156.75,
+                        "y": 68.225
+                    },
+                    "uuid": "80923d96-60cb-484c-9547-2e5cdb1e9d0b"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 2.2627 mm",
+                    "pos": {
+                        "x": 142.65,
+                        "y": 70.35
+                    },
+                    "uuid": "c7ed28e7-bf36-4365-9b15-3c57c3fed45f"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 142.8,
+                        "y": 70.55
+                    },
+                    "uuid": "aceb5d8f-b3c7-4b2f-9b72-a402655715d2"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 2.5456 mm",
+                    "pos": {
+                        "x": 139.25,
+                        "y": 70.55
+                    },
+                    "uuid": "cbd3d1c3-d7ec-486d-87cf-a05cfb538551"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 139.2,
+                        "y": 70.55
+                    },
+                    "uuid": "fa7195be-008f-4132-a751-a0b44d9aca5a"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        }
+    ]
 }

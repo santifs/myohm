@@ -3754,6 +3754,12 @@
 		(uuid "4ce7fc3d-06f8-41c9-a59a-c3d44074a49b")
 	)
 	(junction
+		(at 54.61 125.73)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "01139188-12a0-4dc6-8ba9-250e559f299a")
+	)
+	(junction
 		(at 101.6 73.66)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3869,7 +3875,7 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 125.73) (xy 68.58 125.73)
+			(xy 46.99 125.73) (xy 54.61 125.73)
 		)
 		(stroke
 			(width 0)
@@ -4079,6 +4085,16 @@
 	)
 	(wire
 		(pts
+			(xy 54.61 115.57) (xy 54.61 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "79b6dd61-8168-4985-a005-7342bd4c314c")
+	)
+	(wire
+		(pts
 			(xy 88.9 73.66) (xy 101.6 73.66)
 		)
 		(stroke
@@ -4256,6 +4272,16 @@
 			(type default)
 		)
 		(uuid "c087f26b-4f42-42ac-b6d3-547a458c0ef4")
+	)
+	(wire
+		(pts
+			(xy 54.61 125.73) (xy 68.58 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c257c118-f3b3-41bc-ba13-e54ac74a081e")
 	)
 	(wire
 		(pts
@@ -23649,7 +23675,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
 			(at 101.6 78.486 90)
 			(effects
 				(font
@@ -24302,6 +24328,74 @@
 			(project "AllInOne"
 				(path "/727bdb35-d4b9-467c-9892-6a1d2569df8d/bb3568e6-1dbe-4ba0-b168-902edce19be8"
 					(reference "#PWR063")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Myohm_power:R-Device-Volum")
+		(at 54.61 121.92 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "657e6e82-77e4-4b54-83c8-7c458427e634")
+		(property "Reference" "R4"
+			(at 56.388 120.7516 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10 Kohms"
+			(at 56.388 123.063 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 52.832 121.92 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 54.61 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 54.61 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8bf0fc51-c5e2-48ce-9a38-f0d780dc9d0b")
+		)
+		(pin "2"
+			(uuid "db7eaed8-76a2-4d12-9cd0-dc4f3366513b")
+		)
+		(instances
+			(project "AllInOne"
+				(path "/727bdb35-d4b9-467c-9892-6a1d2569df8d/bb3568e6-1dbe-4ba0-b168-902edce19be8"
+					(reference "R4")
 					(unit 1)
 				)
 			)
@@ -27602,6 +27696,68 @@
 			(project "AllInOne"
 				(path "/727bdb35-d4b9-467c-9892-6a1d2569df8d/bb3568e6-1dbe-4ba0-b168-902edce19be8"
 					(reference "#PWR059")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Myohm_power:VOUT1_BAR")
+		(at 54.61 115.57 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "eebdb7cc-ffea-4ab4-b85d-839de71637eb")
+		(property "Reference" "#PWR055"
+			(at 54.61 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "3V"
+			(at 54.61 111.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 54.61 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 54.61 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 54.61 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin ""
+			(uuid "5707151e-0e54-4b1c-97a2-0c487a5cc9f5")
+		)
+		(instances
+			(project "AllInOne"
+				(path "/727bdb35-d4b9-467c-9892-6a1d2569df8d/bb3568e6-1dbe-4ba0-b168-902edce19be8"
+					(reference "#PWR055")
 					(unit 1)
 				)
 			)

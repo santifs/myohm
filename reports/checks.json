@@ -21,6 +21,9 @@
       "key": "footprint_filter"
     }
   ],
-  "drc": {},
+  "drc": {
+    "error": 2,
+    "warning": 12
+  },
   "drc_ignored_checks": []
 }

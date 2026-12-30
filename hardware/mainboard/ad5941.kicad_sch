@@ -2768,16 +2768,6 @@
 	)
 	(wire
 		(pts
-			(xy 73.66 128.27) (xy 64.77 128.27)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "477196f5-f1b1-4ce6-ba0a-4a77e4c0a843")
-	)
-	(wire
-		(pts
 			(xy 161.29 48.26) (xy 161.29 58.42)
 		)
 		(stroke
@@ -3125,16 +3115,6 @@
 			(type default)
 		)
 		(uuid "8826f6f1-ca94-40f9-94aa-5580ae40fb94")
-	)
-	(wire
-		(pts
-			(xy 29.21 128.27) (xy 36.83 128.27)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "891dce4e-41af-47f5-adb6-ad5ead233e0b")
 	)
 	(wire
 		(pts
@@ -3586,46 +3566,6 @@
 		)
 		(uuid "ff81dd05-4848-4a07-afb1-a6865ceff3c9")
 	)
-	(label "AIN3"
-		(at 102.87 49.53 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "18753006-b2b6-490f-a000-0c7671f0a939")
-	)
-	(label "AIN2"
-		(at 102.87 63.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e2398a08-6a0f-4a1c-bdbb-e2a83ef2f4a9")
-	)
-	(label "AIN1"
-		(at 102.87 73.66 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c701c4cd-6cf9-4c3e-995f-b3ce429cda54")
-	)
-	(label "CE0_LIM"
-		(at 102.87 102.87 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e079a22b-7e3a-446b-816c-70c5e44e6ef7")
-	)
 	(label "v-"
 		(at 77.47 68.58 0)
 		(effects
@@ -3728,26 +3668,6 @@
 			)
 		)
 	)
-	(label "AIN3"
-		(at 64.77 125.73 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "1d1b5187-c829-4028-b421-9b003969d377")
-	)
-	(label "AIN2"
-		(at 64.77 130.81 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "20764279-c41f-49a1-b161-3667159915c8")
-	)
 	(global_label "AD_SCLK"
 		(shape input)
 		(at 189.23 91.44 0)
@@ -3769,16 +3689,6 @@
 				(hide yes)
 			)
 		)
-	)
-	(label "CE0_LIM"
-		(at 36.83 125.73 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3c5a2c34-8c3a-44f5-b72f-557d54dfedce")
 	)
 	(global_label "AD_MOSI"
 		(shape input)
@@ -3955,16 +3865,6 @@
 				(hide yes)
 			)
 		)
-	)
-	(label "AIN1"
-		(at 36.83 130.81 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "db6c93ad-64fb-4463-9207-b66cc27ab606")
 	)
 	(symbol
 		(lib_id "Myohm_ad5941:C-Device-Volum")
@@ -7564,269 +7464,6 @@
 			(project "AllInOne"
 				(path "/727bdb35-d4b9-467c-9892-6a1d2569df8d/af466f8e-24ef-4574-ae64-4a03700778a9"
 					(reference "#PWR025")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Myohm_ad5941:+3.3V-Volum")
-		(at 29.21 128.27 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "81026c01-03c7-4330-93df-be2be666125b")
-		(property "Reference" "#PWR01"
-			(at 29.21 132.08 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "3V"
-			(at 29.591 123.8758 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 29.21 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 29.21 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 29.21 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e460355e-4eed-4a4f-8664-3c15611b5d50")
-		)
-		(instances
-			(project "AllInOne"
-				(path "/727bdb35-d4b9-467c-9892-6a1d2569df8d/af466f8e-24ef-4574-ae64-4a03700778a9"
-					(reference "#PWR01")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Myohm_ad5941:SP3002-04JTG")
-		(at 64.77 130.81 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(fields_autoplaced yes)
-		(uuid "847f43cc-fae8-45c9-a1a7-88765846bfd1")
-		(property "Reference" "IC1"
-			(at 49.9653 122.4788 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SP3002-04JTG"
-			(at 52.5022 122.4788 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
-			(at 40.64 133.35 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "http://uk.rs-online.com/web/p/products/1714240P"
-			(at 40.64 130.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Description" "TVS Diode Array 4 Ch 15kV 1.1pF SC70-6"
-			(at 40.64 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Height" "1.1"
-			(at 40.64 125.73 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "RS Part Number" "1714240P"
-			(at 40.64 123.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "RS Price/Stock" "http://uk.rs-online.com/web/p/products/1714240P"
-			(at 40.64 120.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Name" "LITTELFUSE"
-			(at 40.64 118.11 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Part_Number" "SP3002-04JTG"
-			(at 40.64 115.57 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "0012d05c-be45-42ea-a936-1150b03736a0")
-		)
-		(pin "2"
-			(uuid "01e199d8-ee16-4bfd-9f67-76f1c64f60de")
-		)
-		(pin "3"
-			(uuid "c6f817c8-dc46-47b1-adad-a6002f5591f3")
-		)
-		(pin "4"
-			(uuid "2ce70702-958d-400b-afd1-e83f21b4e1f6")
-		)
-		(pin "5"
-			(uuid "960fd4b2-fe31-4011-ab99-ed3b69388a48")
-		)
-		(pin "6"
-			(uuid "b3f9225b-b1d8-4769-912f-33f4951990ae")
-		)
-		(instances
-			(project "AllInOne"
-				(path "/727bdb35-d4b9-467c-9892-6a1d2569df8d/af466f8e-24ef-4574-ae64-4a03700778a9"
-					(reference "IC1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Myohm_ad5941:AGND-Volum")
-		(at 73.66 128.27 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "bc6b9aa2-bf7d-4662-a5c2-99f87ca7ca79")
-		(property "Reference" "#PWR02"
-			(at 73.66 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 73.787 132.5372 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 73.66 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 73.66 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 73.66 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "05482191-a5dc-4cf3-8eb7-5db2f10c6820")
-		)
-		(instances
-			(project "AllInOne"
-				(path "/727bdb35-d4b9-467c-9892-6a1d2569df8d/af466f8e-24ef-4574-ae64-4a03700778a9"
-					(reference "#PWR02")
 					(unit 1)
 				)
 			)

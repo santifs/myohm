@@ -1,8 +1,0 @@
-(version 1)
-
-# Las líneas de electrodo están en contacto con la persona, antes de los
-# condensadores de aislamiento: se alejan del cobre de la batería.
-(rule "electrodos_a_bateria"
-	(constraint clearance (min 0.5mm))
-	(condition "A.NetName == 'VBAT' && (B.NetName == '/AD5941/i+' || B.NetName == '/AD5941/i-' || B.NetName == '/AD5941/v+' || B.NetName == '/AD5941/v-')")
-)

@@ -2,8 +2,8 @@
 <export version="E">
   <design>
     <source>hardware/mainboard/AllInOne.kicad_sch</source>
-    <date>2026-10-08T11:42:05</date>
-    <tool>Eeschema 10.0.3</tool>
+    <date>2026-12-29T20:28:13</date>
+    <tool>Eeschema 10.0.8</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
         <title/>
@@ -663,45 +663,6 @@
             <pin num="1"/>
             <pin num="2"/>
             <pin num="3"/>
-            <pin num="4"/>
-          </pins>
-        </unit>
-      </units>
-    </comp>
-    <comp ref="IC1">
-      <value>SP3002-04JTG</value>
-      <footprint>Package_TO_SOT_SMD:SOT-363_SC-70-6</footprint>
-      <datasheet>http://uk.rs-online.com/web/p/products/1714240P</datasheet>
-      <description>TVS Diode Array 4 Ch 15kV 1.1pF SC70-6</description>
-      <fields>
-        <field name="Height">1.1</field>
-        <field name="RS Part Number">1714240P</field>
-        <field name="RS Price/Stock">http://uk.rs-online.com/web/p/products/1714240P</field>
-        <field name="Manufacturer_Name">LITTELFUSE</field>
-        <field name="Manufacturer_Part_Number">SP3002-04JTG</field>
-        <field name="Footprint">Package_TO_SOT_SMD:SOT-363_SC-70-6</field>
-        <field name="Datasheet">http://uk.rs-online.com/web/p/products/1714240P</field>
-        <field name="Description">TVS Diode Array 4 Ch 15kV 1.1pF SC70-6</field>
-      </fields>
-      <libsource lib="Myohm_ad5941" part="SP3002-04JTG" description="TVS Diode Array 4 Ch 15kV 1.1pF SC70-6"/>
-      <property name="Height" value="1.1"/>
-      <property name="RS Part Number" value="1714240P"/>
-      <property name="RS Price/Stock" value="http://uk.rs-online.com/web/p/products/1714240P"/>
-      <property name="Manufacturer_Name" value="LITTELFUSE"/>
-      <property name="Manufacturer_Part_Number" value="SP3002-04JTG"/>
-      <property name="Sheetname" value="AD5941"/>
-      <property name="Sheetfile" value="ad5941.kicad_sch"/>
-      <property name="Field2" value=""/>
-      <sheetpath names="/AD5941/" tstamps="/af466f8e-24ef-4574-ae64-4a03700778a9/"/>
-      <tstamps>847f43cc-fae8-45c9-a1a7-88765846bfd1</tstamps>
-      <units>
-        <unit name="A">
-          <pins>
-            <pin num="1"/>
-            <pin num="2"/>
-            <pin num="3"/>
-            <pin num="6"/>
-            <pin num="5"/>
             <pin num="4"/>
           </pins>
         </unit>
@@ -5344,30 +5305,6 @@
         <pin num="2" name="" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="Myohm_ad5941" part="SP3002-04JTG">
-      <description>TVS Diode Array 4 Ch 15kV 1.1pF SC70-6</description>
-      <docs>http://uk.rs-online.com/web/p/products/1714240P</docs>
-      <fields>
-        <field name="Reference">IC</field>
-        <field name="Value">SP3002-04JTG</field>
-        <field name="Footprint">Package_TO_SOT_SMD:SOT-363_SC-70-6</field>
-        <field name="Datasheet">http://uk.rs-online.com/web/p/products/1714240P</field>
-        <field name="Description">TVS Diode Array 4 Ch 15kV 1.1pF SC70-6</field>
-        <field name="Height">1.1</field>
-        <field name="RS Part Number">1714240P</field>
-        <field name="RS Price/Stock">http://uk.rs-online.com/web/p/products/1714240P</field>
-        <field name="Manufacturer_Name">LITTELFUSE</field>
-        <field name="Manufacturer_Part_Number">SP3002-04JTG</field>
-      </fields>
-      <pins>
-        <pin num="1" name="I/O1" type="passive"/>
-        <pin num="2" name="GND" type="passive"/>
-        <pin num="3" name="I/O2" type="passive"/>
-        <pin num="4" name="I/O3" type="passive"/>
-        <pin num="5" name="VCC" type="passive"/>
-        <pin num="6" name="I/O4" type="passive"/>
-      </pins>
-    </libpart>
     <libpart lib="Myohm_connectors" part="MountingHole">
       <description>Mounting Hole without connection</description>
       <footprints>
@@ -6403,22 +6340,18 @@
     <net code="1" name="/AD5941/i+" class="Default">
       <node ref="C5" pin="2" pintype="passive"/>
       <node ref="CN1" pin="1" pinfunction="1_1" pintype="passive"/>
-      <node ref="IC1" pin="4" pinfunction="I/O3_4" pintype="passive"/>
     </net>
     <net code="2" name="/AD5941/i-" class="Default">
       <node ref="C4" pin="2" pintype="passive"/>
       <node ref="CN1" pin="4" pinfunction="4_4" pintype="passive"/>
-      <node ref="IC1" pin="6" pinfunction="I/O4_6" pintype="passive"/>
     </net>
     <net code="3" name="/AD5941/v+" class="Default">
       <node ref="C3" pin="2" pintype="passive"/>
       <node ref="CN1" pin="2" pinfunction="2_2" pintype="passive"/>
-      <node ref="IC1" pin="3" pinfunction="I/O2_3" pintype="passive"/>
     </net>
     <net code="4" name="/AD5941/v-" class="Default">
       <node ref="C2" pin="2" pintype="passive"/>
       <node ref="CN1" pin="3" pinfunction="3_3" pintype="passive"/>
-      <node ref="IC1" pin="1" pinfunction="I/O1_1" pintype="passive"/>
     </net>
     <net code="5" name="/Micro/ANT" class="Default">
       <node ref="C38" pin="2" pinfunction="2_2" pintype="passive"/>
@@ -6623,7 +6556,6 @@
       <node ref="C47" pin="2" pinfunction="2_2" pintype="passive"/>
       <node ref="C6" pin="1" pintype="passive"/>
       <node ref="C8" pin="1" pintype="passive"/>
-      <node ref="IC1" pin="5" pinfunction="VCC_5" pintype="passive"/>
       <node ref="J4" pin="2" pintype="passive"/>
       <node ref="L3" pin="1" pinfunction="1_1" pintype="passive"/>
       <node ref="L5" pin="1" pinfunction="1_1" pintype="passive"/>
@@ -6712,7 +6644,6 @@
       <node ref="C8" pin="2" pintype="passive"/>
       <node ref="CN2" pin="2" pinfunction="-_2" pintype="passive"/>
       <node ref="D1" pin="1" pinfunction="K_1" pintype="passive"/>
-      <node ref="IC1" pin="2" pinfunction="GND_2" pintype="passive"/>
       <node ref="J1" pin="A12" pinfunction="GND_A12" pintype="passive"/>
       <node ref="J1" pin="B12" pinfunction="GND_B12" pintype="passive"/>
       <node ref="J4" pin="6" pintype="passive"/>

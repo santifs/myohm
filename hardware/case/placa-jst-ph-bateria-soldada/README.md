@@ -6,7 +6,7 @@
 
 ![Carcasa cerrada, cara de los electrodos, logo y perfil](carcasa.png)
 
-Mide 42,6 × 37,0 × 13,6 mm, sin contar el conector magnético, que sobresale 1,9 mm. Son dos piezas, `tapa` y `base`, y no lleva tornillos. Para encargarla, sigue la [guía de JLC3DP](../README.md#encargar-las-de-cierre-a-presión-en-jlc3dp).
+Mide 42,6 × 37,0 × 13,6 mm, sin contar el conector magnético, que sobresale 1,9 mm. Son dos piezas, `tapa` y `base`, y no lleva tornillos. Para encargarla, sigue la [guía de JLC3DP](../README.md#encargar-la-de-cierre-a-presión-en-jlc3dp).
 
 ## Antes de encargarla
 

@@ -1,6 +1,6 @@
 # Myohm enclosure: fabricated board (JST PH)
 
-> **Only for the board already fabricated**: large JST PH battery connector, button next to it and two mounting holes. It does not fit the current design in `hardware/mainboard`. [Which board do I have?](../README.md)
+> **Only for the fabricated board** in [`hardware/mainboard`](../../mainboard), with its JST PH battery connector. [Which case do I need?](../README.md)
 >
 > **Battery:** 4 × 20 × 20 mm at most. A 602535 (35 × 25 × 6 mm) does not fit; for that battery soldered to the board, use [`placa-jst-ph-bateria-soldada`](../placa-jst-ph-bateria-soldada/README.md).
 

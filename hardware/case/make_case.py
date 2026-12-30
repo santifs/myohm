@@ -1,7 +1,7 @@
-"""Carcasas de Myohm con cierre a presión: tapa y base.
+"""Carcasa de Myohm con cierre a presión: tapa y base.
 
 Uso: python make_case.py [variante] [carpeta_salida]
-Variantes: placa-jst-sh, placa-jst-ph-bateria-soldada. Sin argumentos, genera las dos.
+Variante: placa-jst-ph-bateria-soldada, la única por ahora. Sin argumentos, las genera todas.
 
 Cotas en mm y en coordenadas de la placa de KiCad (x a la derecha, y hacia abajo).
 z = 0 es la cara inferior de la placa; z = 1,6 la superior.
@@ -50,21 +50,10 @@ class Variant:
     ceil: float         # techo interior; la batería de 6 mm llega a 9,2
     tabs: list          # topes sobre el borde de la placa: (x0, x1, y0, y1)
     snaps: list         # resaltes del clic: (lado, inicio, fin)
-    stops: list         # topes de la batería: (x0, x1, y0, y1, z0)
 
 
 VARIANTS = {
-    # Diseño actual de hardware/mainboard
-    "placa-jst-sh": Variant(
-        btn_x=131.2, led=("F", 152.6), ceil=10.0,
-        tabs=[(127.0, 128.3, 57.5, 60.5), (127.0, 128.3, 65.5, 68.5),
-              (165.95, 166.8, 54.5, 57.0), (165.95, 166.8, 72.0, 75.0),
-              (155.0, 158.0, 78.0, 78.9), (134.5, 135.9, 44.7, 45.6)],
-        snaps=[("L", 57.0, 67.0), ("R", 66.0, 76.0), ("B", 133.0, 143.0),
-               ("B", 151.0, 161.0), ("F", 155.5, 163.5)],
-        stops=[(139.5, 147.0, 51.9, 52.8, 5.4), (127.0, 129.0, 57.0, 58.2, 4.0),
-               (127.0, 129.0, 72.0, 73.2, 4.0)]),
-    # Placa fabricada, sin el conector JST PH y con la batería soldada. Sin topes:
+    # Placa fabricada, sin el conector JST PH y con la batería soldada:
     # los cables pasan entre el USB-C y la batería y rodean el lado de la antena.
     "placa-jst-ph-bateria-soldada": Variant(
         btn_x=153.5, led=("B", 134.75), ceil=10.2,
@@ -72,8 +61,7 @@ VARIANTS = {
               (166.0, 166.8, 60.0, 63.0),
               (163.6, 166.0, 44.7, 45.7), (134.0, 135.9, 44.7, 45.6)],
         snaps=[("L", 57.0, 67.0), ("R", 66.0, 76.0), ("B", 133.0, 143.0),
-               ("B", 151.0, 161.0), ("F", 156.7, 164.2)],
-        stops=[]),
+               ("B", 151.0, 161.0), ("F", 156.7, 164.2)]),
 }
 
 
@@ -123,12 +111,10 @@ def make_lid(v):
     top, btn = v.ceil + ROOF, v.btn_x
     s = slab(GAP + WALL, FLOOR_IN, top).faces(">Z").edges().fillet(1.6)
     s = s.cut(slab(GAP, FLOOR_IN - 1, v.ceil))
-    if not v.stops:   # esquinas más vivas, para que quepan las de la batería
-        s = s.cut(box(IX0, IX1, IY0, IY1, 3.0, v.ceil).edges("|Z").fillet(1.5))
+    # Esquinas más vivas, para que quepan las de la batería
+    s = s.cut(box(IX0, IX1, IY0, IY1, 3.0, v.ceil).edges("|Z").fillet(1.5))
     for x0, x1, y0, y1 in v.tabs:
         s = s.union(box(x0, x1, y0, y1, PT + 0.1, PT + 1.3))
-    for x0, x1, y0, y1, z0 in v.stops:
-        s = s.union(box(x0, x1, y0, y1, z0, v.ceil + 0.2))
     s = s.intersect(slab(GAP + WALL, FLOOR_IN, top).faces(">Z").edges().fillet(1.6))
     # USB-C: rebaje para el cuerpo del cable y paso del conector, abierto por abajo
     s = s.cut(box(USB_X - 6.5, USB_X + 6.5, OY0 - 1, OY0 + 0.9, FLOOR_IN - 1, USB_Z + 3.5))
