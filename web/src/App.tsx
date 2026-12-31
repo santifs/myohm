@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Bluetooth, BookOpen, ChevronDown, Download, FlaskConical, History, Play, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { ArrowRight, Bluetooth, BookOpen, ChevronDown, Download, FlaskConical, History, MapPin, Play, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { BioMessClient } from "./ble";
-import { DEFAULT_CONFIG, MAX_SWEEP_FREQUENCY_HZ, exportCsv, exportFilteredJson, exportJson, filterPoints, loadHistory, saveHistory, simulateMeasurement, summarize, summarizeByFrequency, validateConfig } from "./core";
-import type { MeasurementRun, PointFilters, SweepConfig } from "./core";
+import { DEFAULT_CONFIG, ELECTRODE_SPACINGS_MM, MAX_SWEEP_FREQUENCY_HZ, MUSCLE_OPTIONS, SESSION_TYPE_OPTIONS, SITE_CONDITION_OPTIONS, exportCsv, exportFilteredJson, exportJson, filterPoints, formatSiteSummary, loadHistory, normalizeSite, phaseAngleAtFrequency, saveHistory, simulateMeasurement, summarize, summarizeByFrequency, validateConfig } from "./core";
+import type { LimbSide, MeasurementRun, MeasurementSite, MuscleSiteId, PointFilters, SessionType, SiteCondition, SweepConfig } from "./core";
 import Plots from "./components/Plots";
 import Guide, { RawLog } from "./components/Guide";
 import Logo from "./components/Logo";
@@ -24,6 +24,7 @@ const PRESETS: { id: string; label: string; detail: string; points: number; repe
 
 export default function App() {
   const [config, setConfig] = useState<SweepConfig>({ ...DEFAULT_CONFIG });
+  const [site, setSite] = useState<MeasurementSite>({});
   const [mode, setMode] = useState<Mode>("none");
   const [device, setDevice] = useState<{ serial: string; batteryPercent: number | null; batteryMv: number | null } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,6 +41,7 @@ export default function App() {
   const [page, setPage] = useState(0);
   const [filters, setFilters] = useState<PointFilters>({ validity: "all" });
   const [sort, setSort] = useState<{ key: PointKey; asc: boolean }>({ key: "frequency", asc: true });
+  const [siteOpen, setSiteOpen] = useState(false);
   const [advanced, setAdvanced] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -50,6 +52,7 @@ export default function App() {
   useEffect(() => () => client.current?.disconnect(), []);
 
   const quality = useMemo(() => summarize(run?.points ?? []), [run]);
+  const phase50 = useMemo(() => phaseAngleAtFrequency(run?.points ?? [], 50_000), [run]);
   const summary = useMemo(() => summarizeByFrequency(run?.points ?? []), [run]);
   const filtered = useMemo(() => filterPoints(run?.points ?? [], filters).sort((a, b) => (Number(a[sort.key]) - Number(b[sort.key])) * (sort.asc ? 1 : -1)), [run, filters, sort]);
   const comparedRuns = useMemo(() => selectedIds.map((id) => history.find((item) => item.id === id)).filter((item): item is MeasurementRun => Boolean(item)), [history, selectedIds]);
@@ -58,6 +61,7 @@ export default function App() {
   const locked = busy || connecting;
   const maxSweepHz = mode === "simulation" ? 200_000 : MAX_SWEEP_FREQUENCY_HZ;
   const activePreset = PRESETS.find((p) => p.points === config.points && p.repetitions === config.repetitions)?.id;
+  const siteSummary = formatSiteSummary(normalizeSite(site));
 
   function persist(next: MeasurementRun[]) {
     setHistory(next);
@@ -115,7 +119,10 @@ export default function App() {
       } else {
         result = await client.current!.measure(config, (_points, received, expected) => setProgress({ pct: Math.round(received / expected * 100), text: `${received} / ${expected} bytes` }));
       }
-      result.name = `Medición ${new Date(result.startedAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}`;
+      const cleanedSite = normalizeSite(site);
+      if (cleanedSite) result.site = cleanedSite;
+      const siteLabel = formatSiteSummary(cleanedSite);
+      result.name = siteLabel || `Medición ${new Date(result.startedAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}`;
       result.notes = "";
       setRun(result);
       setConfig({ ...result.config });
@@ -228,6 +235,22 @@ export default function App() {
                 <div className="presets">
                   {PRESETS.map((p) => <button type="button" key={p.id} className={activePreset === p.id ? "on" : ""} onClick={() => setConfig((c) => ({ ...c, points: p.points, repetitions: p.repetitions }))}><strong>{p.label}</strong><small>{p.detail}</small></button>)}
                 </div>
+                <button type="button" className={`disclosure ${siteOpen ? "open" : ""}`} onClick={() => setSiteOpen(!siteOpen)} aria-expanded={siteOpen}><MapPin size={16} />Sitio de medición{siteSummary && <small className="disclosure-hint">{siteSummary}</small>}<ChevronDown size={16} /></button>
+                {siteOpen && <div className="fields">
+                  <label>Código sujeto<input type="text" placeholder="S01" value={site.subjectCode ?? ""} onChange={(e) => setSite((s) => ({ ...s, subjectCode: e.target.value }))} /></label>
+                  <label>Músculo<select value={site.muscle ?? ""} onChange={(e) => {
+                    const value = (e.target.value || undefined) as MuscleSiteId | undefined;
+                    const suggested = MUSCLE_OPTIONS.find((m) => m.id === value)?.suggestedSpacingMm;
+                    setSite((s) => ({ ...s, muscle: value, electrodeSpacingMm: s.electrodeSpacingMm ?? suggested }));
+                  }}><option value="">Sin especificar</option>{MUSCLE_OPTIONS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
+                  <label>Lado<select value={site.side ?? ""} onChange={(e) => setSite((s) => ({ ...s, side: (e.target.value || undefined) as LimbSide | undefined }))}><option value="">—</option><option value="right">Derecha</option><option value="left">Izquierda</option></select></label>
+                  <label>Separación (mm)<select value={site.electrodeSpacingMm ?? ""} onChange={(e) => setSite((s) => ({ ...s, electrodeSpacingMm: e.target.value ? Number(e.target.value) : undefined }))}><option value="">—</option>{ELECTRODE_SPACINGS_MM.map((mm) => <option key={mm} value={mm}>{mm} mm</option>)}</select></label>
+                  <label>Sesión<input type="text" placeholder="pre-1" value={site.sessionId ?? ""} onChange={(e) => setSite((s) => ({ ...s, sessionId: e.target.value }))} /></label>
+                  <label>Tipo<select value={site.sessionType ?? ""} onChange={(e) => setSite((s) => ({ ...s, sessionType: (e.target.value || undefined) as SessionType | undefined }))}><option value="">—</option>{SESSION_TYPE_OPTIONS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
+                  <label>Intento<input type="number" min={1} max={10} step={1} placeholder="1" value={site.attempt ?? ""} onChange={(e) => setSite((s) => ({ ...s, attempt: e.target.value === "" ? undefined : e.target.valueAsNumber }))} /></label>
+                  <label>Horas post-ej.<input type="number" min={0} step="any" placeholder="48" value={site.hoursSinceExercise ?? ""} onChange={(e) => setSite((s) => ({ ...s, hoursSinceExercise: e.target.value === "" ? undefined : e.target.valueAsNumber }))} /></label>
+                  <label className="span-2">Estado del sitio<select value={site.siteCondition ?? ""} onChange={(e) => setSite((s) => ({ ...s, siteCondition: (e.target.value || undefined) as SiteCondition | undefined }))}><option value="">—</option>{SITE_CONDITION_OPTIONS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+                </div>}
                 <button type="button" className={`disclosure ${advanced ? "open" : ""}`} onClick={() => setAdvanced(!advanced)} aria-expanded={advanced}><SlidersHorizontal size={16} />Ajustes avanzados<ChevronDown size={16} /></button>
                 {advanced && <div className="fields">
                   {fields.map(([key, label, min, max]) => <label key={key}>{label}<input type="number" required min={min} max={max} step={min === 0 ? "any" : 1} value={Number.isNaN(config[key]) ? "" : config[key]} onChange={(e) => setConfig((c) => ({ ...c, [key]: e.target.valueAsNumber }))} /></label>)}
@@ -259,7 +282,7 @@ export default function App() {
                   {run && <span className={`tag ${run.source}`}>{run.source === "simulation" ? "Simulado" : "Medición real"}</span>}
                   {comparedRuns.length > 0 && <span className="tag compare">Comparando {comparedRuns.length}</span>}
                   <h1>{comparedRuns.length > 1 ? "Comparación" : (run?.name ?? comparedRuns[0]?.name)}</h1>
-                  {run && <p className="muted small">{khz(run.config.startHz)} – {khz(run.config.endHz)} · {run.config.points} puntos × {run.config.repetitions} repeticiones</p>}
+                  {run && <p className="muted small">{khz(run.config.startHz)} – {khz(run.config.endHz)} · {run.config.points} puntos × {run.config.repetitions} repeticiones{run.site ? ` · ${formatSiteSummary(run.site)}` : ""}</p>}
                 </div>
                 {run && <div className="export">
                   <button onClick={() => download("csv")} disabled={busy}><Download size={16} />CSV</button>
@@ -268,6 +291,7 @@ export default function App() {
               </div>
 
               {run && <div className="kpis">
+                <div className="kpi"><span>Ángulo de fase (50 kHz)</span><strong>{phase50 === null ? "—" : `${number(phase50.phaseAngleDeg)}°`}</strong><small>{phase50 === null ? "Fuera del rango barrido" : `${phase50.interpolated ? "Interpolado" : "Exacto"} · R ${number(phase50.resistance)} Ω`}</small></div>
                 <div className="kpi"><span>Repetibilidad</span><strong>{quality.maxCvPercent === null ? "—" : `${number(quality.maxCvPercent)} %`}</strong><small>CV máximo de |Z|</small></div>
                 <div className={`kpi ${quality.invalidCount ? "warn" : "ok"}`}><span>Puntos válidos</span><strong>{quality.validCount}<em>/{run.points.length}</em></strong><small>{quality.invalidCount ? `${quality.invalidCount} descartados` : "Todos correctos"}</small></div>
                 <div className="kpi"><span>Duración</span><strong>{duration(run.timing?.totalMs)}</strong><small>{run.timing?.firstDataMs != null ? `1er dato ${duration(run.timing.firstDataMs)}` : "Barrido completo"}</small></div>
